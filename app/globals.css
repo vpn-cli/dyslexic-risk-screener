@@ -1,0 +1,86 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-size-base: 16px;
+  --font-family-base: system-ui, -apple-system, sans-serif;
+  --letter-spacing-base: 0;
+  --word-spacing-base: 0;
+  --line-height-base: 1.5;
+  --button-size-base: 44px;
+  --contrast-base: 1;
+}
+
+/* Dyslexic-friendly font options */
+.font-opendyslexic {
+  font-family: "Comic Sans MS", "Trebuchet MS", sans-serif;
+  letter-spacing: 0.05em;
+}
+
+.font-arial {
+  font-family: Arial, sans-serif;
+}
+
+.font-times {
+  font-family: "Times New Roman", serif;
+}
+
+.font-verdana {
+  font-family: Verdana, Geneva, sans-serif;
+}
+
+.font-calibri {
+  font-family: Calibri, Candara, Segoe, "Segoe UI", sans-serif;
+}
+
+/* Spacing adjustments for dyslexia support */
+.word-spacing-wide {
+  word-spacing: 0.3em;
+}
+
+.word-spacing-extra-wide {
+  word-spacing: 0.5em;
+}
+
+.line-spacing-wide {
+  line-height: 2;
+}
+
+.line-spacing-extra-wide {
+  line-height: 2.5;
+}
+
+/* High contrast mode */
+.high-contrast {
+  filter: contrast(1.5) brightness(1.1);
+}
+
+.very-high-contrast {
+  filter: contrast(2) brightness(1.2);
+}
+
+/* High contrast text colors */
+.high-contrast-text {
+  color: #000000;
+  background-color: #FFFFFF;
+  border-color: #000000;
+}
+
+/* High visibility focus indicators */
+.high-visibility-focus:focus {
+  outline: 4px solid #0066cc !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 6px rgba(0, 102, 204, 0.3) !important;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

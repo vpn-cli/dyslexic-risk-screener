@@ -1,0 +1,40 @@
+/* A clear window three lines high between two copybook lines. The rest is dimmed. */
+.ruler {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.window {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(3rem * var(--line));
+  border-block: 2px solid var(--rule);
+  transform: translateY(30vh);
+  will-change: transform;
+}
+/*
+ * At this strength all text keeps a contrast of 3:1 or more in all five papers.
+ * A darker veil takes the small text on the brown cover below that.
+ */
+.window::before,
+.window::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  height: 100vh;
+  background: rgb(10 14 30 / 0.38);
+}
+.window::before {
+  bottom: calc(100% + 2px);
+}
+.window::after {
+  top: calc(100% + 2px);
+}
+
+@media print {
+  .ruler {
+    display: none;
+  }
+}

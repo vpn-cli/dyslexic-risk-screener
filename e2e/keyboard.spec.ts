@@ -53,7 +53,10 @@ test('the whole check works with the keyboard alone', async ({ page }) => {
 test('a missing answer in the setup gets the focus and a reason', async ({ page }) => {
   await openSaved(page, '/#/check')
   await button(page, 'Start').click()
-  await expect(page.getByRole('alert')).toHaveText('Please pick one of these before you start.')
+  await expect(page.getByRole('alert')).toHaveText([
+    'Please pick one of these before you start.',
+    'Please say if you heard the sound. You can go on without it.',
+  ])
   await expect(page.getByRole('radio', { name: /^As a child/ })).toBeFocused()
 })
 

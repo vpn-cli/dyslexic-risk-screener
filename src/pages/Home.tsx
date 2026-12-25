@@ -1,8 +1,7 @@
-import { useState } from 'react'
 import { goTo, pages } from '../app/router'
+import { StartAgain } from '../features/StartAgain'
 import { useSession } from '../session/SessionProvider'
 import { Button, ButtonLink } from '../ui/Button'
-import { Dialog } from '../ui/Dialog'
 import { NameLabel } from '../ui/NameLabel'
 import { Page } from '../ui/Page'
 import styles from './Home.module.css'
@@ -17,8 +16,7 @@ const activities = [
 ] as const
 
 export function Home() {
-  const { session, start } = useSession()
-  const [asking, setAsking] = useState(false)
+  const { session, start, kept } = useSession()
 
   const startNow = () => {
     start()
@@ -51,7 +49,7 @@ export function Home() {
                   <ButtonLink look="primary" href={pages.check}>
                     Carry on where you stopped
                   </ButtonLink>
-                  <Button onClick={() => setAsking(true)}>Start again</Button>
+                  <StartAgain label="Start again" />
                 </>
               )}
               {finished && (
@@ -59,7 +57,7 @@ export function Home() {
                   <ButtonLink look="primary" href={pages.result}>
                     See your result
                   </ButtonLink>
-                  <Button onClick={() => setAsking(true)}>Start again</Button>
+                  <StartAgain label="Start again" />
                 </>
               )}
               {!session && (
@@ -87,8 +85,10 @@ export function Home() {
             ))}
           </ol>
           <p>
-            You can pause, skip or say “I’m not sure” at any point. Close the page and come back,
-            and you are where you stopped.
+            You can pause, skip or say “I’m not sure” at any point.{' '}
+            {kept
+              ? 'Close the page and come back, and you are where you stopped.'
+              : 'This browser does not let the page keep anything, so leave it open until the end.'}
           </p>
         </section>
         <section className={styles.section}>
@@ -114,15 +114,6 @@ export function Home() {
           </p>
         </section>
       </div>
-
-      <Dialog open={asking} title="Start again?" closeLabel="Cancel" onClose={() => setAsking(false)}>
-        <p>This deletes the answers that are on this device now.</p>
-        <div className={styles.actions} style={{ marginTop: 'var(--space-6)' }}>
-          <Button look="primary" onClick={startNow}>
-            Delete them and start again
-          </Button>
-        </div>
-      </Dialog>
     </Page>
   )
 }

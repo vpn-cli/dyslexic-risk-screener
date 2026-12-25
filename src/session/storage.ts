@@ -1,11 +1,11 @@
 import { activityOrder } from '../content/activities'
 import type { Session } from './session'
 
-const key = 'reading-check.session'
+export const storageKey = 'reading-check.session'
 
 export function loadSession(): Session | null {
   try {
-    const saved: unknown = JSON.parse(localStorage.getItem(key) ?? 'null')
+    const saved: unknown = JSON.parse(localStorage.getItem(storageKey) ?? 'null')
     return isSession(saved) ? saved : null
   } catch {
     // Storage is blocked, or somebody edited it. Starting fresh is the safe answer.
@@ -13,10 +13,21 @@ export function loadSession(): Session | null {
   }
 }
 
+/** False in browsers that block storage. Then the page must not promise to keep anything. */
+export function canKeep(): boolean {
+  try {
+    localStorage.setItem(`${storageKey}.test`, '1')
+    localStorage.removeItem(`${storageKey}.test`)
+    return true
+  } catch {
+    return false
+  }
+}
+
 export function saveSession(session: Session | null): void {
   try {
-    if (session) localStorage.setItem(key, JSON.stringify(session))
-    else localStorage.removeItem(key)
+    if (session) localStorage.setItem(storageKey, JSON.stringify(session))
+    else localStorage.removeItem(storageKey)
   } catch {
     // Without storage the check still works, it just cannot be resumed.
   }
@@ -25,9 +36,8 @@ export function saveSession(session: Session | null): void {
 /** Checks everything the app relies on, so an old or damaged entry can never break a screen. */
 export function isSession(value: unknown): value is Session {
   if (!isRecord(value) || value.version !== 1) return false
-  const { place, answers, rounds, english, sound, startedOn, finishedOn } = value
+  const { place, answers, rounds, english, sound, finishedOn } = value
   return (
-    typeof startedOn === 'string' &&
     (finishedOn === null || typeof finishedOn === 'string') &&
     (english === 'first' || english === 'later' || english === 'unsaid') &&
     (sound === 'on' || sound === 'off') &&

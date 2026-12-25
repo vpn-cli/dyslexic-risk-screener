@@ -50,7 +50,7 @@ const day = '2026-12-25T10:00:00.000Z'
 
 /** The saved check of somebody who stands at this place. */
 export const sessionAt = (place: Session['place'], part: Partial<Session> = {}): Session => ({
-  ...newSession(day),
+  ...newSession(),
   english: 'first',
   ...part,
   place,

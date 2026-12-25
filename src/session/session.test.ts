@@ -9,7 +9,7 @@ const now = '2026-12-25T10:07:00.000Z'
 const allActivities = activityOrder.map(({ id }) => id)
 
 const begin = (sound: Responses['sound'] = 'on') =>
-  sessionReducer(newSession(start), { type: 'begin', english: 'first', sound })
+  sessionReducer(newSession(), { type: 'begin', english: 'first', sound })
 
 const at = (activity: ActivityId, step: number): Session => ({
   ...begin(),
@@ -30,7 +30,7 @@ function nextAction({ place }: Session): SessionAction {
 
 /** Every session from the setup to the end. */
 function walk(sound: Responses['sound']): Session[] {
-  const sessions = [newSession(start)]
+  const sessions = [newSession()]
   let session = begin(sound)
   while (session.place.at === 'activity') {
     sessions.push(session)
@@ -109,7 +109,6 @@ describe('isSession', () => {
   const place = (part: object) => ({ place: { at: 'activity', activity: 'sounds', step: 0, ...part } })
   it.each<[string, object]>([
     ['another version', { version: 2 }],
-    ['no start', { startedOn: undefined }],
     ['a wrong end', { finishedOn: 5 }],
     ['an unknown language answer', { english: 'maybe' }],
     ['an unknown sound answer', { sound: true }],

@@ -9,7 +9,6 @@ export type Place =
 
 export interface Session extends Responses {
   version: 1
-  startedOn: string
   finishedOn: string | null
   place: Place
 }
@@ -24,11 +23,12 @@ export type SessionAction =
   | { type: 'skip-step'; now: string }
   /** Leave out the rest of this activity. What was answered stays. */
   | { type: 'skip-activity'; now: string }
+  /** The clips do not play. Leaves out the activity that needs them, and the result says why. */
+  | { type: 'no-sound'; now: string }
   | { type: 'back' }
 
-export const newSession = (now: string): Session => ({
+export const newSession = (): Session => ({
   version: 1,
-  startedOn: now,
   finishedOn: null,
   english: 'unsaid',
   sound: 'on',
@@ -66,6 +66,8 @@ export function sessionReducer(session: Session, action: SessionAction): Session
       return forward(session, action.now)
     case 'skip-activity':
       return nextActivity(session, action.now)
+    case 'no-sound':
+      return { ...nextActivity(session, action.now), sound: 'off' }
     case 'back':
       return place.step > 0
         ? { ...session, place: { ...place, step: place.step - 1 } }

@@ -10,7 +10,7 @@ import {
   stopClock,
   test,
 } from './helpers'
-import { sessionAt } from './people'
+import { finishedBy, sessionAt, skipsAll } from './people'
 
 const place = (activity: 'everyday' | 'naming' | 'reading', step: number) =>
   sessionAt({ at: 'activity', activity, step })
@@ -106,3 +106,44 @@ for (const [name, entry] of [
     await expect(button(page, 'Start the check')).toBeVisible()
   })
 }
+
+test('two open tabs show the same check', async ({ page, context }) => {
+  await openSaved(page, '/#/check', { session: place('everyday', 0) })
+  const other = await context.newPage()
+  await other.goto('/#/check')
+  await expect(other.getByText(placeText('everyday', 1), { exact: true })).toBeVisible()
+
+  await button(page, 'A bit harder').click()
+  await expect(other.getByText(placeText('everyday', 2), { exact: true })).toBeVisible()
+
+  await other.goto('/#/about')
+  await button(other, 'Delete everything on this device').click()
+  await other.getByRole('dialog').getByRole('button', { name: 'Delete everything', exact: true }).click()
+  await expectHeading(page, 'Before you start')
+})
+
+test('a browser that stores nothing does not promise to keep the answers', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get: () => {
+        throw new DOMException('Blocked', 'SecurityError')
+      },
+    })
+  })
+  await startCheck(page)
+  await button(page, 'Start').click()
+  await button(page, 'Pause').click()
+  await expect(page.getByText('This browser does not let it keep your answers.')).toBeVisible()
+  await button(page, 'Carry on').click()
+  await expectHeading(page, everydayItems[0]?.prompt ?? '')
+})
+
+test('starting again from the result asks first', async ({ page }) => {
+  await openSaved(page, '/#/result', { session: finishedBy(skipsAll, { rounds: {} }) })
+  await button(page, 'Do the check again').click()
+  await button(page, 'Cancel').click()
+  await expect(heading(page)).toHaveText('Not enough answers to say anything')
+  await button(page, 'Do the check again').click()
+  await button(page, 'Delete them and start again').click()
+  await expectHeading(page, 'Before you start')
+})

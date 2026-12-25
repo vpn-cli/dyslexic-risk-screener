@@ -11,7 +11,7 @@ import { summaryText } from './summary'
 import styles from './WhatNow.module.css'
 
 export function WhatNow({ session, result }: { session: Session; result: Result }) {
-  const { clear } = useSession()
+  const { clear, kept } = useSession()
   const [copied, setCopied] = useState('')
   const [asking, setAsking] = useState(false)
 
@@ -53,7 +53,11 @@ export function WhatNow({ session, result }: { session: Session; result: Result 
         </div>
       </div>
       <div className={styles.part}>
-        <p>Your answers are kept only in this browser.</p>
+        <p>
+          {kept
+            ? 'Your answers are kept only in this browser.'
+            : 'Your answers are gone when you close or reload this page.'}
+        </p>
         <Button look="quiet" className={styles.flush} onClick={() => setAsking(true)}>
           <Icon name="trash" />
           Delete my answers

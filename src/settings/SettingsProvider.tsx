@@ -2,14 +2,16 @@ import {
   createContext,
   use,
   useCallback,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useState,
   useSyncExternalStore,
   type ReactNode,
 } from 'react'
+import { onOtherTab } from '../app/otherTab'
 import { applySettings, defaults, type ReadingSettings } from './settings'
-import { loadSettings, saveSettings } from './storage'
+import { loadSettings, saveSettings, storageKey } from './storage'
 
 interface SettingsContextValue {
   settings: ReadingSettings
@@ -31,6 +33,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const prefersDark = useSyncExternalStore(subscribeToDark, () => darkQuery.matches)
 
   useLayoutEffect(() => applySettings(settings, prefersDark), [settings, prefersDark])
+
+  useEffect(() => onOtherTab(storageKey, () => setSettings(loadSettings())), [])
 
   const change = useCallback(
     (part: Partial<ReadingSettings>) => {

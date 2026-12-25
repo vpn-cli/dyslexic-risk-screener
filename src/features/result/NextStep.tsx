@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
-import { goTo, pages } from '../../app/router'
+import { pages } from '../../app/router'
 import type { NextStep as NextStepId, Responses, Result } from '../../scoring/types'
-import { useSession } from '../../session/SessionProvider'
-import { Button, ButtonLink } from '../../ui/Button'
-import styles from './NextStep.module.css'
+import { ButtonLink } from '../../ui/Button'
 import { SourceLink } from '../../ui/SourceLink'
+import { StartAgain } from '../StartAgain'
+import styles from './NextStep.module.css'
 import { englishLater, howSure, nextStepWords, ownLines } from './wording'
 
 const helpLink = (
@@ -23,22 +23,7 @@ const actions: Record<NextStepId, ReactNode> = {
     </>
   ),
   'nothing-stood-out': helpLink,
-  'not-enough': <DoAgain />,
-}
-
-function DoAgain() {
-  const { start } = useSession()
-  return (
-    <Button
-      look="primary"
-      onClick={() => {
-        start()
-        goTo('check')
-      }}
-    >
-      Do the check again
-    </Button>
-  )
+  'not-enough': <StartAgain label="Do the check again" look="primary" />,
 }
 
 export function NextStep({ result }: { result: Result }) {

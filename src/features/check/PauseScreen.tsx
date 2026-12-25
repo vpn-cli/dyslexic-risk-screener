@@ -3,9 +3,10 @@ import { useSession } from '../../session/SessionProvider'
 import { Button } from '../../ui/Button'
 import styles from './check.module.css'
 import { Heading } from './Heading'
+import { singlePress } from './press'
 
 export function PauseScreen({ onCarryOn }: { onCarryOn: () => void }) {
-  const { dispatch } = useSession()
+  const { dispatch, kept } = useSession()
 
   const stopHere = () => {
     const now = new Date().toISOString()
@@ -16,12 +17,16 @@ export function PauseScreen({ onCarryOn }: { onCarryOn: () => void }) {
   return (
     <div className={styles.screen}>
       <Heading>Paused</Heading>
-      <p>Your answers are kept. You can close this page and come back.</p>
+      <p>
+        {kept
+          ? 'Your answers are kept. You can close this page and come back.'
+          : 'Leave this page open. This browser does not let it keep your answers.'}
+      </p>
       <div className={styles.actions}>
-        <Button look="primary" onClick={onCarryOn}>
+        <Button look="primary" onClick={singlePress(onCarryOn)}>
           Carry on
         </Button>
-        <Button look="quiet" onClick={stopHere}>
+        <Button look="quiet" onClick={singlePress(stopHere)}>
           Stop here and see the result
         </Button>
       </div>

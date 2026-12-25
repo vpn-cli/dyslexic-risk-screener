@@ -1,3 +1,4 @@
+import type { Locator, Page } from '@playwright/test'
 import { listenPractice, madeUpPractice, soundPractice } from '../src/content/activities'
 import { passage } from '../src/content/passage'
 import {
@@ -9,6 +10,7 @@ import {
   placeText,
   resultOf,
   startCheck,
+  stopClock,
   test,
   walk,
 } from './helpers'
@@ -65,26 +67,37 @@ test('the text is gone when its questions start', async ({ page }) => {
   await expect(start).toHaveCount(0)
 })
 
-test('a double press answers only one question', async ({ page }) => {
-  await openSaved(page, '/#/check', { session: sessionAt({ at: 'activity', activity: 'everyday', step: 0 }) })
-  await button(page, 'I’m not sure').dblclick()
-  await expect(page.getByText(placeText('everyday', 2), { exact: true })).toBeVisible()
-})
-
-test('a double press does not skip a timed round', async ({ page, hasTouch }) => {
-  await openSaved(page, '/#/check', { session: sessionAt({ at: 'activity', activity: 'naming', step: 0 }) })
-  const show = button(page, 'Show the numbers')
-  const box = await show.boundingBox()
+/**
+ * Two presses in the same place, as when somebody is not sure that the first one worked. Needs
+ * the stopped clock, because the taps of a test can be far apart.
+ */
+async function pressTwice(page: Page, target: Locator, hasTouch: boolean): Promise<void> {
+  const box = await target.boundingBox()
   if (!box) throw new Error('The button is not on the screen')
   const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
   if (hasTouch) {
     await page.touchscreen.tap(x, y)
+    await page.clock.fastForward(200)
     await page.touchscreen.tap(x, y)
   } else {
     await page.mouse.dblclick(x, y)
   }
+}
+
+test('a double press answers only one question', async ({ page, hasTouch }) => {
+  await stopClock(page)
+  await openSaved(page, '/#/check', { session: sessionAt({ at: 'activity', activity: 'everyday', step: 0 }) })
+  await pressTwice(page, button(page, 'I’m not sure'), hasTouch)
+  await expect(page.getByText(placeText('everyday', 2), { exact: true })).toBeVisible()
+})
+
+test('a double press does not skip a timed round', async ({ page, hasTouch }) => {
+  await stopClock(page)
+  await openSaved(page, '/#/check', { session: sessionAt({ at: 'activity', activity: 'naming', step: 0 }) })
+  await pressTwice(page, button(page, 'Show the numbers'), hasTouch)
   await expect(heading(page)).toHaveText('Say the numbers aloud')
 
-  await button(page, 'Skip this round').dblclick()
+  await page.clock.fastForward(1_000)
+  await pressTwice(page, button(page, 'Skip this round'), hasTouch)
   await expect(heading(page)).toHaveText('Second round of numbers')
 })

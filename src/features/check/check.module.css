@@ -15,7 +15,9 @@
 }
 .heading {
   max-width: 34ch;
-  font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
+  /* The second size keeps a long word on one line when the letters are at their largest. */
+  font-size: min(clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem), 11cqi);
+  overflow-wrap: anywhere;
 }
 .text {
   display: grid;

@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
-import { ranges } from '../src/settings/settings'
-import { expect, test } from './helpers'
+import { ranges, type ReadingSettings } from '../src/settings/settings'
+import { button, expect, openSaved, test } from './helpers'
+import { sessionAt } from './people'
 import { screens, show } from './screens'
 
 const largest = { size: ranges.size.max, letter: ranges.letter.max, line: ranges.line.max }
@@ -8,7 +9,12 @@ const looks = [
   { name: '360 px', width: 360, settings: {} },
   { name: '320 px', width: 320, settings: {} },
   { name: '360 px with the largest text', width: 360, settings: largest },
-]
+  {
+    name: '360 px with the widest font and the largest text',
+    width: 360,
+    settings: { ...largest, font: 'opendyslexic' },
+  },
+] as const satisfies readonly { name: string; width: number; settings: Partial<ReadingSettings> }[]
 
 /** Controls that are smaller than a finger needs, with their size. */
 const smallTargets = (page: Page) =>
@@ -48,3 +54,13 @@ for (const screen of screens) {
     }
   })
 }
+
+test('the numbers and Done fit on a phone held sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 740, height: 360 })
+  await openSaved(page, '/#/check', { session: sessionAt({ at: 'activity', activity: 'naming', step: 0 }) })
+  await button(page, 'Show the numbers').click()
+  for (const row of await page.getByRole('main').getByRole('listitem').all()) {
+    await expect(row).toBeInViewport({ ratio: 1 })
+  }
+  await expect(button(page, 'Done')).toBeInViewport({ ratio: 1 })
+})

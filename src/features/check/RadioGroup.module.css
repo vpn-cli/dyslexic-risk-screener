@@ -17,6 +17,7 @@
   border: 2px solid var(--edge);
   border-radius: var(--corner);
   background: var(--surface);
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 .choice + .choice {

@@ -5,13 +5,14 @@
   max-width: 40rem;
   container-type: inline-size;
 }
-/* Sized from the width of the page, so nine numbers fit on a row at any text setting. */
+/* Sized from the page, so nine numbers fit on a row at any text setting, and all four rows with the
+   button on a phone held sideways. */
 .grid {
   display: grid;
   gap: 0;
   padding: 0;
   list-style: none;
-  font-size: min(9.5cqi, 3.25rem);
+  font-size: min(9.5cqi, 3.25rem, 7svh);
   font-variant-numeric: tabular-nums;
   line-height: 1.5;
   letter-spacing: 0;

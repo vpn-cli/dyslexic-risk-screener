@@ -7,6 +7,16 @@ summary to print for a teacher or a specialist.
 It does **not** tell anyone whether they have dyslexia, and it gives no score. It says what was
 observed, how sure that is, and what to do next.
 
+![Start page: a brown exercise book cover with the name label "Reading Check"](docs/start.png)
+
+![Result: every answer is a mark on a line, with a plain sentence beside it](docs/result.png)
+
+![Reading settings on night paper, with a sample text that changes](docs/settings.png)
+
+<img src="docs/task-night.png" width="292" alt="Naming numbers on a phone, night paper" />
+
+The answers in these pictures are made up.
+
 ## The activities
 
 | Activity | What it looks at |

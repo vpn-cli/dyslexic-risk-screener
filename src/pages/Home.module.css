@@ -75,6 +75,8 @@
   }
   .body {
     grid-template-columns: 1.15fr 1fr;
+    /* The last row takes the spare height, so the sections on the right stay together. */
+    grid-template-rows: auto auto 1fr;
     column-gap: var(--space-12);
   }
   .tall {

@@ -42,6 +42,10 @@ answers into plain observations and never into a total.
 - Naming and reading times are shown beside published averages
   ([Engelhardt et al. 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC7825117/),
   [Brysbaert 2019](https://doi.org/10.1016/j.jml.2019.104047)).
+- People who know another language better than English get lower lines for reading speed: two thirds
+  of the others, the share that students in 15 second-language groups reached
+  ([Kuperman et al. 2025](https://doi.org/10.1017/S0272263125000105)). For them a slow naming time is
+  never called hard, and hard activities alone never lead to "talk to someone".
 - One hard activity alone never leads to "talk to someone". Everyday answers with many signs of
   trouble always do. "Nothing stood out" is only said when no activity took effort.
 
@@ -68,11 +72,12 @@ npm run build
 npm run lint
 npm run typecheck
 npm test                          # unit tests
-npx playwright install chromium   # once
+npx playwright install chromium webkit   # once
 npm run build && npm run e2e      # end-to-end, keyboard and axe tests
 ```
 
-Axe checks every screen on light and dark paper, and one test does the whole check with the keyboard
+The tests run in Chromium at two sizes and in WebKit, the engine of Safari on an iPhone. Axe checks
+every screen on light and dark paper, and one test does the whole check with the keyboard
 only. No automatic test proves that an app is accessible, and this version has not been tried by a
 group of people with dyslexia yet.
 

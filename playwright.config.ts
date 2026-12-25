@@ -3,6 +3,9 @@ import { defineConfig, devices } from '@playwright/test'
 const address = 'http://127.0.0.1:4310'
 const inCI = Boolean(process.env.CI)
 
+// Lets a clip play after a reload, before anything is pressed.
+const chromium = { launchOptions: { args: ['--autoplay-policy=no-user-gesture-required'] } }
+
 /** Tests the built app, so run `npm run build` first. */
 export default defineConfig({
   testDir: 'e2e',
@@ -16,20 +19,24 @@ export default defineConfig({
   use: {
     baseURL: address,
     trace: 'on-first-retry',
-    // Lets a clip play after a reload, before anything is pressed.
-    launchOptions: { args: ['--autoplay-policy=no-user-gesture-required'] },
   },
   projects: [
     {
       name: 'computer',
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
+      use: { ...devices['Desktop Chrome'], ...chromium, viewport: { width: 1280, height: 800 } },
       // Sets its own narrow screens.
       testIgnore: /layout\.spec/,
     },
     {
       name: 'phone',
-      use: { ...devices['Pixel 7'], viewport: { width: 360, height: 740 } },
+      use: { ...devices['Pixel 7'], ...chromium, viewport: { width: 360, height: 740 } },
       testIgnore: /(print|clips)\.spec/,
+    },
+    {
+      // The engine of Safari, which every browser on an iPhone uses.
+      name: 'iphone',
+      use: devices['iPhone 15'],
+      testIgnore: /(print|clips|layout)\.spec/,
     },
   ],
   webServer: {

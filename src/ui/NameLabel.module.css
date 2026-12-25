@@ -1,6 +1,7 @@
 /* The printed label on a covered notebook: a frame with a second thin line inside. */
 .label {
   position: relative;
+  container-type: inline-size;
   padding: var(--space-6) var(--space-6) var(--space-4);
   border-radius: 4px;
   background: var(--surface);
@@ -21,12 +22,12 @@
  * top of the tall letters, top of the small ones, the line they stand on, and the tails.
  */
 .title {
-  --cap: 0.02em;
   position: relative;
   margin-inline: calc(var(--space-6) * -1 + 9px);
   padding-inline: calc(var(--space-6) - 9px);
   font-family: var(--font-label);
-  font-size: clamp(2.25rem, 11vw, 4.5rem);
+  /* The title is 7 em wide, so it always fits on one line of the label. */
+  font-size: min(100cqi / 7, 4.5rem);
   font-weight: 750;
   line-height: 1.32;
   letter-spacing: -0.01em;
@@ -59,13 +60,20 @@
 }
 .row {
   display: grid;
-  grid-template-columns: minmax(4.5rem, max-content) 1fr;
+  grid-template-columns: minmax(4.5rem, max-content) minmax(0, 1fr);
   gap: var(--space-3);
   padding-block: var(--space-2);
   border-bottom: 1.5px solid var(--rule);
 }
 .row:last-child {
   border-bottom: 0;
+}
+/* Very large text or a very small screen: the answer goes under its name. */
+@container (max-width: 13em) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
 }
 .row dt {
   color: var(--ink-soft);

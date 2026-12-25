@@ -4,7 +4,8 @@
   justify-content: center;
   gap: var(--space-2);
   min-height: var(--target);
-  padding: var(--space-2) var(--space-6);
+  /* Large text must not turn the padding into lost width on a phone. */
+  padding: var(--space-2) min(var(--space-6), 7vw);
   border: 2px solid var(--pen);
   border-radius: var(--corner);
   background: var(--surface);
@@ -12,6 +13,7 @@
   font-weight: 650;
   line-height: 1.25;
   text-align: center;
+  overflow-wrap: anywhere;
   text-decoration: none;
   cursor: pointer;
   transition: background-color var(--quick);

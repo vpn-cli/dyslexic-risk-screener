@@ -20,7 +20,8 @@
 }
 .buttons {
   gap: 0 var(--space-2);
-  margin-inline: calc(var(--space-3) * -1);
+  /* Lines the words up with the page, but never further out than the padding of the bar. */
+  margin-inline: max(var(--space-3) * -1, -5vw);
 }
 .home {
   display: inline-flex;

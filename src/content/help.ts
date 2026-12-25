@@ -105,7 +105,7 @@ export const helpEntries: HelpEntry[] = [
 ]
 
 export const whoCanAssess: string =
-  'In India, the official guidelines ask for a team: doctors, together with a clinical or rehabilitation psychologist or a special educator with a master\'s degree. For people over 18, they name a separate test made for adults.'
+  'In India, the official guidelines ask for a team: doctors, together with a clinical or rehabilitation psychologist or a special educator with a master’s degree. For people over 18, they name a separate test made for adults.'
 
 export const whoCanAssessSource: { name: string; url: string } = {
   name: 'Government of India, guidelines for assessing disabilities, 18 November 2026',

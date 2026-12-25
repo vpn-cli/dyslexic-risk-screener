@@ -91,7 +91,7 @@ function reasons({ next, everyday, tasks }: Result): string[] {
       )
     case 'not-enough':
       return sentences(
-        `${described === 0 ? 'None' : `Only ${described}`} of the ${tasks.length} activities could be described. It takes at least ${minDescribedTasks}.`,
+        `${described === 0 ? 'None' : `Only ${described}`} of the ${tasks.length} activities after the everyday questions could be described. It takes at least ${minDescribedTasks}.`,
         'This is not a good sign or a bad one.',
         level && 'Your answers about everyday reading do say something. They are further down.',
       )
@@ -107,7 +107,7 @@ const sentences = (...parts: readonly (string | false | null)[]) =>
 /* How sure this is */
 
 export const howSure =
-  'Not very. This is a short check with few questions. It was made by hand and has not been tried out against a full assessment.'
+  'Not very. This is a short check with few questions, and it has not been tried out against a full assessment.'
 export const ownLines =
   'The lines between “went well”, “took effort” and “was hard” are our own.'
 export const englishLater =

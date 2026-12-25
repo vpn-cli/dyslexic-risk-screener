@@ -1,0 +1,194 @@
+import {
+  everydayItems,
+  listenItems,
+  madeUpItems,
+  soundItems,
+  type ChoiceItem,
+} from '../content/activities'
+import { passageItems, passageWords } from '../content/passage'
+import * as reference from './reference'
+import {
+  SKIPPED,
+  UNSURE,
+  type Band,
+  type Counts,
+  type Doubt,
+  type EverydayOutcome,
+  type Gap,
+  type Mark,
+  type NextStep,
+  type Responses,
+  type Result,
+  type TaskOutcome,
+} from './types'
+
+/** Turns the answers into plain observations. Pure: the same answers always give the same result. */
+export function score(responses: Responses): Result {
+  const everyday = scoreEveryday(responses)
+  const tasks = [
+    scoreChoices('sounds', soundItems, responses),
+    scoreChoices('madeup', madeUpItems, responses),
+    scoreNaming(responses),
+    scoreChoices('listen', listenItems, responses),
+    scoreReading(responses),
+  ]
+  return { everyday, tasks, next: nextStep(everyday, tasks) }
+}
+
+/**
+ * What to do next. It looks for a pattern, never for one bad activity. Everyday trouble
+ * is a good enough reason to ask for help, whatever the activities show.
+ */
+export function nextStep(everyday: EverydayOutcome, tasks: readonly TaskOutcome[]): NextStep {
+  if (everyday.level === 'often') return 'talk'
+  if (tasks.filter((task) => task.band !== null).length < reference.minDescribedTasks) {
+    return 'not-enough'
+  }
+  const hard = tasks.filter((task) => task.band === 'hard').length
+  const effort = tasks.filter((task) => task.band === 'effort').length
+  if (hard >= 2 || (hard === 1 && everyday.level === 'sometimes')) return 'talk'
+  if (hard === 1 || effort >= 2 || everyday.level === 'sometimes') return 'notice'
+  return 'nothing-stood-out'
+}
+
+function scoreEveryday({ answers }: Responses): EverydayOutcome {
+  let points = 0
+  const times: number[] = []
+  const strongest: string[] = []
+  for (const item of everydayItems) {
+    const answer = answers[item.id]
+    const position = item.options.findIndex((option) => option.id === answer?.choice)
+    if (!answer || position === -1) continue
+    times.push(answer.ms)
+    points += 2 - position
+    if (position === 0) strongest.push(item.id)
+  }
+  const { minAnswered, oftenFrom, sometimesFrom, minMedianMs } = reference.everyday
+  const answered = times.length
+  const share = points / (2 * answered)
+  const tooFast = (median(times) ?? minMedianMs) < minMedianMs
+  const level =
+    tooFast || answered < minAnswered
+      ? null
+      : share >= oftenFrom
+        ? 'often'
+        : share >= sometimesFrom
+          ? 'sometimes'
+          : 'rarely'
+  return { level, answered, total: everydayItems.length, tooFast, strongest: tooFast ? [] : strongest }
+}
+
+function scoreChoices(
+  id: 'sounds' | 'madeup' | 'listen',
+  items: readonly ChoiceItem[],
+  responses: Responses,
+): TaskOutcome {
+  const { marks, counts } = markItems(items, responses)
+  const answered = counts.total - counts.skipped
+  const medianMs = median(
+    items.flatMap((item) => {
+      const answer = responses.answers[item.id]
+      return answer && answer.choice !== SKIPPED ? [answer.ms] : []
+    }),
+  )
+  const doubts = englishDoubt(responses)
+  if (id === 'sounds') doubts.push('sound-is-weak-in-adults')
+  const base = { id, marks, counts, doubts, medianMs }
+
+  const { minAnswered, maxUnsure, minMedianMs, wellFrom, effortFrom } = reference.accuracy
+  const gap = (): Gap | null => {
+    if (answered === 0) return id === 'listen' && responses.sound === 'off' ? 'no-sound' : 'not-done'
+    if (answered / counts.total < minAnswered) return 'few-answers'
+    if (counts.unsure / answered > maxUnsure) return 'mostly-unsure'
+    if (medianMs !== null && medianMs < minMedianMs[id]) return 'too-fast'
+    return null
+  }
+  const found = gap()
+  if (found) return { ...base, gap: found, band: null }
+  return { ...base, gap: null, band: bandFrom(counts.right / answered, wellFrom, effortFrom) }
+}
+
+function scoreNaming(responses: Responses): TaskOutcome {
+  const { minMs, maxMs, wellUpToMs, effortUpToMs } = reference.naming
+  const rounds = (['naming-1', 'naming-2'] as const).map((id) => ({ id, ms: responses.rounds[id] }))
+  const finished = rounds.flatMap(({ ms }) => (ms === undefined ? [] : [ms]))
+  const usable = finished.filter((ms) => ms >= minMs && ms <= maxMs)
+  const averageMs = usable.length ? usable.reduce((sum, ms) => sum + ms, 0) / usable.length : null
+
+  const doubts = englishDoubt(responses)
+  if (usable.length === 1) doubts.push('one-round')
+  const base = {
+    id: 'naming' as const,
+    // Nobody hears the numbers, so "right" only means that the round was finished.
+    marks: rounds.map(({ id, ms }) => ({
+      itemId: id,
+      mark: ms === undefined ? ('skipped' as const) : ('right' as const),
+    })),
+    counts: {
+      total: rounds.length,
+      right: finished.length,
+      wrong: 0,
+      unsure: 0,
+      skipped: rounds.length - finished.length,
+    },
+    doubts,
+    averageMs,
+  }
+  if (averageMs !== null) {
+    // Faster is better here, so the lines are compared the other way round.
+    return { ...base, gap: null, band: bandFrom(-averageMs, -wellUpToMs, -effortUpToMs) }
+  }
+  if (finished.length === 0) return { ...base, gap: 'not-done', band: null }
+  return { ...base, gap: finished.some((ms) => ms > maxMs) ? 'interrupted' : 'too-fast', band: null }
+}
+
+function scoreReading(responses: Responses): TaskOutcome {
+  const { marks, counts } = markItems(passageItems, responses)
+  const ms = responses.rounds['reading-text']
+  const wordsPerMinute = ms ? passageWords / (ms / 60_000) : null
+  const base = {
+    id: 'reading' as const,
+    marks,
+    counts,
+    doubts: englishDoubt(responses),
+    wordsPerMinute,
+  }
+
+  const { minWpm, maxWpm, minUnderstood, wellFromWpm, effortFromWpm } = reference.reading
+  if (wordsPerMinute === null) return { ...base, gap: 'not-done', band: null }
+  if (wordsPerMinute > maxWpm) return { ...base, gap: 'too-fast', band: null }
+  if (wordsPerMinute < minWpm) return { ...base, gap: 'interrupted', band: null }
+  if (counts.total - counts.skipped < minUnderstood) return { ...base, gap: 'few-answers', band: null }
+  if (counts.right < minUnderstood) return { ...base, gap: 'few-understood', band: null }
+  return { ...base, gap: null, band: bandFrom(wordsPerMinute, wellFromWpm, effortFromWpm) }
+}
+
+function markItems(items: readonly ChoiceItem[], { answers }: Responses) {
+  const marks = items.map(({ id, answer }): { itemId: string; mark: Mark } => {
+    const choice = answers[id]?.choice ?? SKIPPED
+    if (choice === SKIPPED || choice === UNSURE) return { itemId: id, mark: choice }
+    return { itemId: id, mark: choice === answer ? 'right' : 'wrong' }
+  })
+  const count = (wanted: Mark) => marks.filter(({ mark }) => mark === wanted).length
+  const counts: Counts = {
+    total: items.length,
+    right: count('right'),
+    wrong: count('wrong'),
+    unsure: count('unsure'),
+    skipped: count('skipped'),
+  }
+  return { marks, counts }
+}
+
+const englishDoubt = ({ english }: Responses): Doubt[] =>
+  english === 'later' ? ['english-later'] : []
+
+const bandFrom = (value: number, wellFrom: number, effortFrom: number): Band =>
+  value >= wellFrom ? 'well' : value >= effortFrom ? 'effort' : 'hard'
+
+function median(values: readonly number[]): number | null {
+  const sorted = [...values].sort((a, b) => a - b)
+  const upper = sorted[Math.floor(sorted.length / 2)]
+  const lower = sorted[Math.floor((sorted.length - 1) / 2)]
+  return upper === undefined || lower === undefined ? null : (upper + lower) / 2
+}

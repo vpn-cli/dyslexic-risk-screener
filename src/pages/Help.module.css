@@ -1,0 +1,57 @@
+.sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-12);
+  margin-block-start: var(--space-8);
+}
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.text {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.places {
+  padding: 0;
+  list-style: none;
+}
+.places li {
+  max-width: none;
+  margin: 0;
+  padding-block: var(--space-4) var(--space-2);
+  border-top: 1.5px solid var(--rule);
+}
+.places h3 {
+  margin-block-end: var(--space-1);
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  overflow-wrap: anywhere;
+}
+
+/* Written on the two inner lines of the copybook. */
+.quote {
+  margin: 0;
+  padding-block: var(--space-4);
+  border-block: 2px solid var(--rule);
+  font-size: var(--text-lead);
+}
+.checked {
+  margin-block-start: var(--space-12);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+@media (min-width: 60rem) {
+  .section {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+    column-gap: var(--space-8);
+  }
+}

@@ -1,0 +1,56 @@
+/* In px, so the slider for the text size does not move away while it is being dragged. */
+.page.page {
+  max-width: 1224px;
+}
+.intro {
+  margin-block-start: var(--space-4);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  margin-block-start: var(--space-8);
+}
+.sample {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  justify-items: start;
+  padding-block: var(--space-6);
+  border-block: 2px solid var(--margin);
+}
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.research {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin-block-start: var(--space-12);
+}
+.facts > div {
+  padding-block: var(--space-3);
+  border-top: 1.5px solid var(--rule);
+}
+.facts dt {
+  font-weight: 650;
+}
+.facts dd {
+  max-width: var(--measure);
+}
+
+@media (min-width: 60rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 440px;
+    column-gap: 48px;
+    align-items: start;
+  }
+  .sample {
+    position: sticky;
+    top: var(--space-4);
+  }
+}

@@ -38,6 +38,8 @@ test('a clip that does not load can be skipped', async ({ page }) => {
     })
   })
   await openSaved(page, '/#/check', { session: sessionAt({ at: 'activity', activity: 'listen', step: 0 }) })
+  // After a reload Safari wants a press before it tries any sound.
+  await page.getByRole('button', { name: /^(Play the sound|Play again|Try again)$/ }).click()
   await expect(page.getByText('The sound did not play.', { exact: true })).toBeVisible()
   await expect(button(page, 'Try again')).toBeVisible()
   await button(page, 'Skip this activity').click()

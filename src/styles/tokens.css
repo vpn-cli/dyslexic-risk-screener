@@ -1,0 +1,122 @@
+/*
+ * The look comes from the four-line copybook: red, blue, blue, red lines on paper,
+ * a brown paper cover and a white name label. applySettings() sets the paper and the
+ * text values on <html>, so every rule below follows the reader's own choice.
+ */
+:root {
+  --font: 'Atkinson Hyperlegible Next Variable', Verdana, sans-serif;
+  /* The printed label keeps one face, because its lines are drawn to fit it. */
+  --font-label: 'Atkinson Hyperlegible Next Variable', Verdana, sans-serif;
+  --line: 1.6;
+  --letter: 0em;
+  --word: 0em;
+  --measure: 62ch;
+
+  --text-small: 0.875rem;
+  --text-lead: 1.25rem;
+  --text-h2: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+  --text-h1: clamp(1.75rem, 1.2rem + 2.2vw, 2.5rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  --corner: 6px;
+  --target: 48px;
+  --quick: 150ms;
+}
+
+/*
+ * Every paper names all its colours, so a swatch of one paper is right inside any other.
+ */
+:root,
+[data-paper='plain'] {
+  color-scheme: light;
+  --page: #fcfbf7;
+  --surface: #ffffff;
+  --ink: #1b2550;
+  --ink-soft: #49537a;
+  --pen: #2a45b0;
+  --pen-strong: #1c3189;
+  --on-pen: #ffffff;
+  --wash: #e7ecfb;
+  --edge: #66719a;
+  --cover: #c9a06a;
+  --cover-deep: #b18850;
+  --on-cover: #1b2550;
+  --margin: #c8402c;
+  --rule: #93b1da;
+}
+[data-paper='butter'] {
+  color-scheme: light;
+  --page: #fbf0c9;
+  --surface: #fff9e4;
+  --ink: #1b2550;
+  --ink-soft: #454e70;
+  --pen: #2a45b0;
+  --pen-strong: #1c3189;
+  --on-pen: #ffffff;
+  --wash: #f0e6bf;
+  --edge: #5f688c;
+  --cover: #c9a06a;
+  --cover-deep: #b18850;
+  --on-cover: #1b2550;
+  --margin: #c8402c;
+  --rule: #8faad0;
+}
+[data-paper='sky'] {
+  color-scheme: light;
+  --page: #e5eff9;
+  --surface: #f7fbff;
+  --ink: #1b2550;
+  --ink-soft: #49537a;
+  --pen: #2a45b0;
+  --pen-strong: #1c3189;
+  --on-pen: #ffffff;
+  --wash: #d3e2f4;
+  --edge: #66719a;
+  --cover: #c9a06a;
+  --cover-deep: #b18850;
+  --on-cover: #1b2550;
+  --margin: #c8402c;
+  --rule: #86a7d6;
+}
+[data-paper='leaf'] {
+  color-scheme: light;
+  --page: #e4f0e1;
+  --surface: #f7fcf5;
+  --ink: #1b2550;
+  --ink-soft: #435069;
+  --pen: #2a45b0;
+  --pen-strong: #1c3189;
+  --on-pen: #ffffff;
+  --wash: #d2e5cd;
+  --edge: #5b678a;
+  --cover: #c9a06a;
+  --cover-deep: #b18850;
+  --on-cover: #1b2550;
+  --margin: #c8402c;
+  --rule: #85a8cf;
+}
+[data-paper='night'] {
+  color-scheme: dark;
+  --page: #141a30;
+  --surface: #1d2542;
+  --ink: #e9ecf7;
+  --ink-soft: #b7c0de;
+  --pen: #a9bcff;
+  --pen-strong: #cbd6ff;
+  --on-pen: #141a30;
+  --wash: #2a3560;
+  --edge: #8591bd;
+  --cover: #6f5233;
+  --cover-deep: #8a6842;
+  --on-cover: #fff6e8;
+  --margin: #dd7a69;
+  --rule: #5570ad;
+}

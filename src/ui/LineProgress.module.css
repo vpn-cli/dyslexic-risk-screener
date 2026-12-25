@@ -1,0 +1,21 @@
+/* The two inner lines of the copybook. The part that is done is written over in ink. */
+.progress {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  height: 14px;
+}
+.part {
+  position: relative;
+  flex: var(--steps);
+  border-block: 2px solid var(--rule);
+}
+.part::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--pen);
+  transform: scaleX(var(--done));
+  transform-origin: left;
+  transition: transform 300ms ease-out;
+}

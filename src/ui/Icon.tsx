@@ -1,6 +1,5 @@
 /** Drawn for this app on a 24 px grid with one 2 px line, to match the text weight. */
 const paths = {
-  play: 'M8 5v14l11-7z',
   pause: 'M8 5v14M16 5v14',
   stop: 'M7 7h10v10H7z',
   sound: 'M4 10v4h3l5 4V6L7 10zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11',
@@ -22,7 +21,7 @@ export function Icon({ name }: { name: IconName }) {
       viewBox="0 0 24 24"
       width="1.35em"
       height="1.35em"
-      fill={name === 'play' || name === 'stop' ? 'currentColor' : 'none'}
+      fill={name === 'stop' ? 'currentColor' : 'none'}
       stroke="currentColor"
       strokeWidth="2"
       strokeLinecap="round"

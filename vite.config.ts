@@ -31,8 +31,13 @@ const contentSecurityPolicy: Plugin = {
   ],
 }
 
+/** 127.0.0.1 and not "localhost", which some systems resolve to an address nobody listens on. */
+const address = { host: '127.0.0.1', port: 4310, strictPort: true }
+
 export default defineConfig({
   plugins: [react(), contentSecurityPolicy],
+  server: address,
+  preview: address,
   // Fonts and clips stay separate files, so the policy needs no data: exception for them.
   build: { assetsInlineLimit: 0 },
   test: { include: ['src/**/*.test.ts'] },

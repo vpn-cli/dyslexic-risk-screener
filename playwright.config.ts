@@ -33,7 +33,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npx vite preview --port 4310 --strictPort --host 127.0.0.1',
+    command: 'npm run preview',
     url: address,
     reuseExistingServer: !inCI,
   },

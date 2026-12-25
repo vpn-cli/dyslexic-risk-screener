@@ -78,8 +78,11 @@ npm run build && npm run e2e      # end-to-end, keyboard and axe tests
 
 The tests run in Chromium at two sizes and in WebKit, the engine of Safari on an iPhone. Axe checks
 every screen on light and dark paper, and one test does the whole check with the keyboard
-only. No automatic test proves that an app is accessible, and this version has not been tried by a
-group of people with dyslexia yet.
+only. No automatic test proves that an app is accessible.
+
+Five people, about 20 years old on average, did the old version of the check as a short exercise.
+Their first languages are Marathi and Hindi. That was an informal trial, not a study. This version
+has not been tried by a group yet, and we have no trial with people who are known to have dyslexia.
 
 ## Where things are
 

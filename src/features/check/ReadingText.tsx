@@ -55,7 +55,7 @@ export function ReadingText() {
       <div className={styles.text}>
         <p>The clock starts when the text appears. Read it quietly, once, at your normal speed.</p>
         <p>At the end, press “I have read it”. The text will be gone when you answer.</p>
-        <p>If you want other letters or more space, change the text settings now.</p>
+        <p>If you want other letters or more space, change the reading settings now.</p>
       </div>
       <div className={styles.actions}>
         <Button look="primary" onClick={begin}>

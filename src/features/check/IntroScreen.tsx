@@ -26,8 +26,8 @@ export function IntroScreen({
       <Heading>{activities[position]?.title}</Heading>
       {position > 0 && (
         <p className={styles.soft}>
-          {position} of {activities.length} activities are behind you. This is a good moment for a
-          break. Your place is kept.
+          {position} of {activities.length} activities done. This is a good moment for a break. Your
+          place is kept.
         </p>
       )}
       <div className={styles.text}>

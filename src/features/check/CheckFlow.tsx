@@ -49,7 +49,7 @@ export function CheckFlow({ place, sound }: { place: OpenPlace; sound: Responses
           </FlowContext>
         </div>
       </Page>
-      <Dialog open={flow === 'settings'} title="Text settings" onClose={() => setFlow('going')}>
+      <Dialog open={flow === 'settings'} title="Reading settings" onClose={() => setFlow('going')}>
         <ReadingControls />
       </Dialog>
     </>

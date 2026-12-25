@@ -68,10 +68,10 @@ test('the skip link goes to the heading', async ({ page }) => {
 
 test('the dialog keeps the focus, closes with Escape and gives the focus back', async ({ page }) => {
   await openSaved(page, '/#/check', { session: sessionAt({ at: 'activity', activity: 'madeup', step: 0 }) })
-  const opener = button(page, 'Text settings')
+  const opener = button(page, 'Reading settings')
   await tabTo(page, opener)
   await page.keyboard.press('Enter')
-  const dialog = page.getByRole('dialog', { name: 'Text settings' })
+  const dialog = page.getByRole('dialog', { name: 'Reading settings' })
   await expect(dialog).toBeVisible()
 
   for (let presses = 0; presses < 30; presses += 1) {

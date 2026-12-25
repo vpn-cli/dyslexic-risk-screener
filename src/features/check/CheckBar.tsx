@@ -36,7 +36,7 @@ export function CheckBar({
           <div className={styles.buttons}>
             <Button look="quiet" onClick={onSettings}>
               <Icon name="text" />
-              Text settings
+              Reading settings
             </Button>
             {place.at === 'activity' && (
               <Button look="quiet" onClick={onPause}>

@@ -37,7 +37,7 @@ const answerAll = (pick: Pick, ms?: number): Answers =>
 /** Every everyday question answered with the option at this position. */
 const everyday = (position: 0 | 1 | 2, ms = 3_000): Answers =>
   Object.fromEntries(everydayItems.map(({ id, options }) => [id, { choice: options[position].id, ms }]))
-const rarely = everyday(2)
+const noTrouble = everyday(2)
 
 /** The slowest whole number of milliseconds that still gives this many words a minute. */
 const readingMs = (wordsPerMinute: number) => Math.floor((passageWords / wordsPerMinute) * 60_000)
@@ -46,7 +46,7 @@ const goodRounds = { 'naming-1': 13_000, 'naming-2': 13_000, 'reading-text': rea
 const nothing: Responses = { answers: {}, rounds: {}, english: 'first', sound: 'on' }
 const allWell: Responses = {
   ...nothing,
-  answers: { ...rarely, ...answerAll(right) },
+  answers: { ...noTrouble, ...answerAll(right) },
   rounds: goodRounds,
 }
 
@@ -74,7 +74,7 @@ describe('the whole check', () => {
   })
 
   it('suggests to talk to someone when everything is wrong', () => {
-    const responses = { ...allWell, answers: { ...rarely, ...answerAll(wrong) } }
+    const responses = { ...allWell, answers: { ...noTrouble, ...answerAll(wrong) } }
     expect(bands(responses)).toEqual(['hard', 'hard', 'well', 'hard', null])
     expect(taskOf(responses, 'reading').gap).toBe('few-understood')
     expect(score(responses).next).toBe('talk')
@@ -90,7 +90,7 @@ describe('the whole check', () => {
   it('does not describe activities that were tapped through', () => {
     const responses = {
       ...nothing,
-      answers: { ...rarely, ...answerAll(first, 200) },
+      answers: { ...noTrouble, ...answerAll(first, 200) },
       rounds: { 'naming-1': 200, 'naming-2': 200, 'reading-text': 200 },
     }
     expect(gaps(responses)).toEqual(taskIds.map(() => 'too-fast'))
@@ -148,6 +148,15 @@ describe('activities with right answers', () => {
   ])('with %s of the answers "not sure" the gap is right', (_, count, gap) => {
     const answers = answer(soundItems, firstFew(count, unsure, right))
     expect(taskOf({ ...nothing, answers }, 'sounds').gap).toBe(gap)
+  })
+
+  it('never calls an activity hard only because of "not sure"', () => {
+    const honest = taskOf({ ...nothing, answers: answer(soundItems, firstFew(4, unsure, right)) }, 'sounds')
+    expect(honest.band).toBe('effort')
+    expect(honest.doubts).toContain('unsure-counts')
+
+    const pick: Pick = (item, index) => (index < 4 ? unsure : index < 6 ? wrong : right)(item, index)
+    expect(taskOf({ ...nothing, answers: answer(soundItems, pick) }, 'sounds').band).toBe('hard')
   })
 
   it.each([
@@ -210,10 +219,10 @@ describe('the short text', () => {
     )
 
   it.each([
-    ['at 175 words a minute', readingMs(175), 'well', null],
-    ['just under 175', readingMs(175) + 1, 'effort', null],
-    ['at 119 words a minute', readingMs(119), 'effort', null],
-    ['just under 119', readingMs(119) + 1, 'hard', null],
+    ['at 200 words a minute', readingMs(200), 'well', null],
+    ['just under 200', readingMs(200) + 1, 'effort', null],
+    ['at 130 words a minute', readingMs(130), 'effort', null],
+    ['just under 130', readingMs(130) + 1, 'hard', null],
     ['just under 450', readingMs(450) + 1, 'well', null],
     ['just over 450', readingMs(450) - 1, null, 'too-fast'],
     ['under 25', readingMs(25) + 1, null, 'interrupted'],
@@ -249,12 +258,27 @@ describe('what to do next', () => {
     expect(score({ ...rest, answers: { ...answers, ...everyday(1) } }).next).toBe('talk')
   })
 
+  it('never says that nothing stood out when one activity took effort', () => {
+    const responses = { ...allWell, rounds: { ...goodRounds, 'naming-1': 17_000, 'naming-2': 17_000 } }
+    expect(bands(responses)).toContain('effort')
+    expect(score(responses).next).toBe('notice')
+  })
+
+  it('never says that nothing stood out after one strongest everyday answer', () => {
+    const [school] = everydayItems
+    if (!school) throw new Error('No everyday questions')
+    const strong = { [school.id]: { choice: school.options[0].id, ms: 3_000 } }
+    const result = score({ ...allWell, answers: { ...allWell.answers, ...strong } })
+    expect(result.everyday).toMatchObject({ level: 'some', pointing: 1, strongest: [school.id] })
+    expect(result.next).toBe('notice')
+  })
+
   it.each([
     ['no activity was done', nothing],
     ['every activity went well', allWell],
-  ])('is to talk to someone when everyday reading is often hard and %s', (_, responses) => {
+  ])('is to talk to someone when many everyday answers point to trouble and %s', (_, responses) => {
     const result = score({ ...responses, answers: { ...responses.answers, ...everyday(0) } })
-    expect(result.everyday.level).toBe('often')
+    expect(result.everyday.level).toBe('many')
     expect(result.next).toBe('talk')
   })
 

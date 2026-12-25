@@ -47,7 +47,7 @@ export type Gap =
   | 'no-sound'
 
 /** Why a band should be trusted even less than usual. */
-export type Doubt = 'english-later' | 'one-round' | 'sound-is-weak-in-adults'
+export type Doubt = 'english-later' | 'one-round' | 'unsure-counts' | 'sound-is-weak-in-adults'
 
 interface OutcomeBase {
   marks: readonly { itemId: string; mark: Mark }[]
@@ -65,10 +65,12 @@ export type TaskOutcome = OutcomeBase &
   )
 
 export interface EverydayOutcome {
-  /** How often everyday reading is hard, by the person's own answers. */
-  level: 'often' | 'sometimes' | 'rarely' | null
+  /** How many of the answers point to trouble with reading. Null when there is nothing to say. */
+  level: 'many' | 'some' | 'few' | null
   answered: number
   total: number
+  /** Answers with the strongest or the middle option. */
+  pointing: number
   /** The answers came faster than the questions can be read, so there is no level. */
   tooFast: boolean
   /** Ids of the questions answered with the strongest option. */
@@ -80,5 +82,7 @@ export type NextStep = 'not-enough' | 'talk' | 'notice' | 'nothing-stood-out'
 export interface Result {
   everyday: EverydayOutcome
   tasks: readonly TaskOutcome[]
+  /** False when too few activities can be described. Then none of them gets a band on the page. */
+  enough: boolean
   next: NextStep
 }

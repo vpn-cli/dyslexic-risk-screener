@@ -64,17 +64,17 @@ export function NextStep({ result }: { result: Result }) {
 }
 
 export function HowSure({
-  next,
+  enough,
   english,
 }: {
-  next: NextStepId
+  enough: boolean
   english: Responses['english']
 }) {
   return (
     <section className={styles.part}>
       <h2>How sure is this?</h2>
       <p>
-        {howSure} {next !== 'not-enough' && ownLines}
+        {howSure} {enough && ownLines}
       </p>
       {english === 'later' && (
         <p>

@@ -28,7 +28,12 @@ const gaps = [
   'few-understood',
   'no-sound',
 ] as const satisfies readonly Gap[]
-const doubts = ['english-later', 'one-round', 'sound-is-weak-in-adults'] as const satisfies readonly Doubt[]
+const doubts = [
+  'english-later',
+  'one-round',
+  'unsure-counts',
+  'sound-is-weak-in-adults',
+] as const satisfies readonly Doubt[]
 const taskIds = ['sounds', 'madeup', 'naming', 'listen', 'reading'] as const satisfies readonly TaskId[]
 
 const now = new Date('2026-12-25T10:00:00Z')
@@ -46,7 +51,7 @@ const rightAnswers = Object.fromEntries(
   choices.map(({ id, answer }) => [id, { choice: answer, ms: 4000 }]),
 )
 const wrongAnswers = answerAll(choices, () => 'something else')
-const oftenHard = Object.fromEntries(
+const manySigns = Object.fromEntries(
   everydayItems.map(({ id, options }) => [id, { choice: options[0].id, ms: 4000 }]),
 )
 const rounds = { 'naming-1': 15_000, 'naming-2': 17_000, 'reading-text': (passageWords / 210) * 60_000 }
@@ -54,7 +59,7 @@ const rounds = { 'naming-1': 15_000, 'naming-2': 17_000, 'reading-text': (passag
 const people: readonly Responses[] = [
   empty,
   { ...empty, sound: 'off', answers: rightAnswers, rounds, english: 'first' },
-  { ...empty, answers: { ...wrongAnswers, ...oftenHard }, rounds, english: 'later' },
+  { ...empty, answers: { ...wrongAnswers, ...manySigns }, rounds, english: 'later' },
   { ...empty, answers: answerAll(choices, () => UNSURE), rounds: { 'naming-1': 95_000 } },
   { ...empty, answers: answerAll(choices, () => SKIPPED), rounds: { 'naming-1': 2_000 } },
 ]
@@ -105,9 +110,11 @@ describe('the sentences of the result', () => {
 
   it('names the reasons for talking to someone', () => {
     const { why } = wording.nextStepWords(
-      score({ ...empty, answers: { ...wrongAnswers, ...oftenHard }, rounds }),
+      score({ ...empty, answers: { ...wrongAnswers, ...manySigns }, rounds }),
     )
-    expect(why.join(' ')).toContain('often hard in your daily life')
+    expect(why.join(' ')).toContain(
+      'All 6 of your everyday answers point to trouble with reading, 6 of them strongly.',
+    )
     expect(why.join(' ')).toContain('“Sounds in words” and “Made-up words” were hard today.')
   })
 })
@@ -134,6 +141,33 @@ describe('countsText', () => {
   })
 })
 
+describe('everydaySentence', () => {
+  /** Positions of the chosen options, in the order of the questions. */
+  const sentence = (...positions: readonly (0 | 1 | 2)[]) =>
+    wording.everydaySentence(
+      score({
+        ...empty,
+        answers: Object.fromEntries(
+          everydayItems.slice(0, positions.length).map(({ id, options }, index) => [
+            id,
+            { choice: options[positions[index] ?? 2].id, ms: 4000 },
+          ]),
+        ),
+      }).everyday,
+    )
+
+  it.each([
+    [[2, 2, 2, 2, 2, 2], 'None of your 6 everyday answers points to trouble with reading.'],
+    [[2, 1, 2, 2, 2, 2], '1 of your 6 everyday answers points to trouble with reading.'],
+    [[2, 0, 2, 2, 2, 2], '1 of your 6 everyday answers points to trouble with reading, and strongly.'],
+    [[2, 0, 0, 1, 2, 2], '3 of your 6 everyday answers point to trouble with reading, 2 of them strongly.'],
+    [[1, 1, 1, 1], 'All 4 of your everyday answers point to trouble with reading.'],
+    [[0, 0, 0], 'You answered 3 of the 6 questions. That is too few to describe.'],
+  ] as const)('says for %j only what was answered', (positions, text) => {
+    expect(sentence(...positions)).toBe(text)
+  })
+})
+
 describe('summaryText', () => {
   it('shows no band when there are not enough answers', () => {
     const text = summary(empty)
@@ -141,8 +175,13 @@ describe('summaryText', () => {
     expect(text).not.toMatch(/Went well|Took effort|Was hard/)
   })
 
+  it('says when only one of two finished rounds was used', () => {
+    const text = summary({ ...empty, rounds: { 'naming-1': 95_000, 'naming-2': 40_000 } })
+    expect(text).toContain('Both rounds finished, one time used.')
+  })
+
   it('has the date, every everyday answer and the note for a specialist', () => {
-    const text = summary({ ...empty, answers: oftenHard })
+    const text = summary({ ...empty, answers: manySigns })
     expect(text).toContain('notes from 25 December 2026')
     for (const { prompt, options } of everydayItems) {
       expect(text).toContain(`${prompt} ${options[0].label}.`)

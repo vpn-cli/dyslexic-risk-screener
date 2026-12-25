@@ -32,27 +32,31 @@ export function score(responses: Responses): Result {
     scoreChoices('listen', listenItems, responses),
     scoreReading(responses),
   ]
-  return { everyday, tasks, next: nextStep(everyday, tasks) }
+  const enough = tasks.filter(({ band }) => band !== null).length >= reference.minDescribedTasks
+  return { everyday, tasks, enough, next: nextStep(everyday, tasks, enough) }
 }
 
 /**
- * What to do next. It looks for a pattern, never for one bad activity. Everyday trouble
- * is a good enough reason to ask for help, whatever the activities show.
+ * What to do next. One bad activity alone never sends anyone to a specialist. Everyday
+ * trouble is a good enough reason to ask for help, whatever the activities show.
  */
-export function nextStep(everyday: EverydayOutcome, tasks: readonly TaskOutcome[]): NextStep {
-  if (everyday.level === 'often') return 'talk'
-  if (tasks.filter((task) => task.band !== null).length < reference.minDescribedTasks) {
-    return 'not-enough'
-  }
-  const hard = tasks.filter((task) => task.band === 'hard').length
-  const effort = tasks.filter((task) => task.band === 'effort').length
-  if (hard >= 2 || (hard === 1 && everyday.level === 'sometimes')) return 'talk'
-  if (hard === 1 || effort >= 2 || everyday.level === 'sometimes') return 'notice'
-  return 'nothing-stood-out'
+function nextStep(
+  { level }: EverydayOutcome,
+  tasks: readonly TaskOutcome[],
+  enough: boolean,
+): NextStep {
+  if (level === 'many') return 'talk'
+  if (!enough) return 'not-enough'
+  const hard = tasks.filter(({ band }) => band === 'hard').length
+  if (hard >= 2 || (hard === 1 && level === 'some')) return 'talk'
+  // "Nothing stood out" has to be true, so one thing is enough here.
+  const anyEffort = tasks.some(({ band }) => band === 'effort')
+  return hard === 1 || anyEffort || level === 'some' ? 'notice' : 'nothing-stood-out'
 }
 
 function scoreEveryday({ answers }: Responses): EverydayOutcome {
   let points = 0
+  let pointing = 0
   const times: number[] = []
   const strongest: string[] = []
   for (const item of everydayItems) {
@@ -61,21 +65,29 @@ function scoreEveryday({ answers }: Responses): EverydayOutcome {
     if (!answer || position === -1) continue
     times.push(answer.ms)
     points += 2 - position
+    if (position < 2) pointing += 1
     if (position === 0) strongest.push(item.id)
   }
-  const { minAnswered, oftenFrom, sometimesFrom, minMedianMs } = reference.everyday
+  const { minAnswered, manyFrom, someFrom, minMedianMs } = reference.everyday
   const answered = times.length
   const share = points / (2 * answered)
   const tooFast = (median(times) ?? minMedianMs) < minMedianMs
   const level =
     tooFast || answered < minAnswered
       ? null
-      : share >= oftenFrom
-        ? 'often'
-        : share >= sometimesFrom
-          ? 'sometimes'
-          : 'rarely'
-  return { level, answered, total: everydayItems.length, tooFast, strongest: tooFast ? [] : strongest }
+      : share >= manyFrom
+        ? 'many'
+        : share >= someFrom || strongest.length > 0
+          ? 'some'
+          : 'few'
+  return {
+    level,
+    answered,
+    total: everydayItems.length,
+    pointing,
+    tooFast,
+    strongest: tooFast ? [] : strongest,
+  }
 }
 
 function scoreChoices(
@@ -105,7 +117,12 @@ function scoreChoices(
   }
   const found = gap()
   if (found) return { ...base, gap: found, band: null }
-  return { ...base, gap: null, band: bandFrom(counts.right / answered, wellFrom, effortFrom) }
+
+  const band = bandFrom(counts.right / answered, wellFrom, effortFrom)
+  if (counts.unsure > 0 && band !== 'well') doubts.push('unsure-counts')
+  // Saying "I'm not sure" is honest. It must never be the only reason for the hardest word.
+  const withoutUnsure = bandFrom(counts.right / (counts.right + counts.wrong), wellFrom, effortFrom)
+  return { ...base, gap: null, band: band === 'hard' && withoutUnsure !== 'hard' ? 'effort' : band }
 }
 
 function scoreNaming(responses: Responses): TaskOutcome {

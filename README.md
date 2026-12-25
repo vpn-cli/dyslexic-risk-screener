@@ -32,8 +32,8 @@ answers into plain observations and never into a total.
 - Naming and reading times are shown beside published averages
   ([Engelhardt et al. 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC7825117/),
   [Brysbaert 2019](https://doi.org/10.1016/j.jml.2019.104047)).
-- The next step looks for a pattern. One hard activity alone never leads to "talk to someone".
-  Reading that is often hard in daily life always does.
+- One hard activity alone never leads to "talk to someone". Everyday answers with many signs of
+  trouble always do. "Nothing stood out" is only said when no activity took effort.
 
 The cut-offs are in [`src/scoring/reference.ts`](src/scoring/reference.ts). Most of them are our own, and the app says so.
 **Nobody has tested this check against a full assessment.** That is its biggest limit.

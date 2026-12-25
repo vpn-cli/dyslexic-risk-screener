@@ -27,10 +27,15 @@ export function ResultRules() {
         <li>Was hard: fewer than that.</li>
       </ul>
       <p>
-        “I’m not sure” counts as an answer, a skip does not. We say nothing if you answered fewer
+        A skipped question does not count. We say nothing if you answered fewer
         than {outOf100(accuracy.minAnswered)} questions, if more than {outOf100(accuracy.maxUnsure)}{' '}
-        answers were “I’m not sure”, or if most answers came faster than a question can be read (
-        {seconds(accuracy.minMedianMs.madeup)} seconds).
+        answers were “I’m not sure”, or if most answers came faster than anyone can think (
+        {accuracy.minMedianMs.madeup / 1000} seconds, or {accuracy.minMedianMs.listen / 1000} after a
+        spoken word has ended).
+      </p>
+      <p>
+        “I’m not sure” counts as not right. That alone never makes an activity “hard”: then we say
+        that it took effort.
       </p>
 
       <h3>Naming numbers</h3>
@@ -52,10 +57,11 @@ export function ResultRules() {
 
       <h3>The short text</h3>
       <p>
-        Adults read English non-fiction silently at about {reading.averageWpm} words a minute on
-        average. Most fall between {reading.mostFromWpm} and {reading.mostToWpm} (
+        Our text is a short story. Adults read English fiction silently at about{' '}
+        {reading.averageWpm} words a minute on average. Most fall between {reading.mostFromWpm} and{' '}
+        {reading.mostToWpm} (
         <SourceLink id={reading.source} />
-        ). Our text is a short everyday story, so the comparison is a rough one.
+        ).
       </p>
       <ul>
         <li>Went well: {reading.wellFromWpm} words a minute or more.</li>
@@ -71,23 +77,26 @@ export function ResultRules() {
 
       <h3>Everyday questions</h3>
       <p>
-        The strongest answer gives 2 points, the middle one 1 and the last one 0. With{' '}
-        {outOf100(everyday.oftenFrom)} of the possible points or more, we say that reading is often
-        hard for you. From {outOf100(everyday.sometimesFrom)} we say sometimes. You need at least{' '}
-        {everyday.minAnswered} answers. These lines are our own.
+        We count how many of your answers point to trouble with reading, now, at school or in your
+        family. The strongest answer gives 2 points, the middle one 1 and the last one 0. With{' '}
+        {outOf100(everyday.manyFrom)} of the possible points or more, we call that many signs. From{' '}
+        {outOf100(everyday.someFrom)}, or with one strongest answer, we call it some. You need at
+        least {everyday.minAnswered} answers. These lines are our own.
       </p>
 
       <h3>What to do next</h3>
-      <p>This is also our own rule. It looks for a pattern, never at one weak activity alone.</p>
+      <p>
+        This is also our own rule. One hard activity alone never leads to the first suggestion.
+      </p>
       <ul>
         <li>
-          We suggest that you talk to someone who can assess if reading is often hard in your
-          everyday life, if two activities were hard, or if one was hard and everyday reading is
-          sometimes hard.
+          We suggest that you talk to someone who can assess your reading if your everyday answers
+          show many signs of trouble, if two activities were hard, or if one was hard and your
+          everyday answers show some signs.
         </li>
         <li>
-          We suggest that you keep an eye on it if one activity was hard, if two took effort, or if
-          everyday reading is sometimes hard.
+          We suggest that you keep an eye on it if any activity took effort or was hard, or if your
+          everyday answers show some signs.
         </li>
         <li>Otherwise we say that nothing stood out. That does not rule dyslexia out.</li>
         <li>

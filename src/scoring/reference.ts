@@ -20,13 +20,13 @@ export const naming = {
 } as const satisfies Reference
 
 export const reading = {
-  /** Brysbaert 2019, silent reading of English non-fiction by adults. */
-  averageWpm: 238,
-  mostFromWpm: 175,
-  mostToWpm: 300,
+  /** Brysbaert 2019, silent reading of English fiction by adults. Our text is a story too. */
+  averageWpm: 260,
+  mostFromWpm: 200,
+  mostToWpm: 320,
   /** Under the usual range takes effort. Under half the average is hard. */
-  wellFromWpm: 175,
-  effortFromWpm: 119,
+  wellFromWpm: 200,
+  effortFromWpm: 130,
   /** Faster than this is skimming, not reading. */
   maxWpm: 450,
   /** Slower than this means something came in between. */
@@ -51,11 +51,14 @@ export const accuracy = {
   minMedianMs: { sounds: 800, madeup: 800, listen: 250 },
 } as const
 
-/** Our own cut-offs for the everyday questions, as a share of the strongest possible answers. */
+/**
+ * Our own cut-offs for the everyday questions, as a share of the strongest possible answers.
+ * One strongest answer is always enough for "some".
+ */
 export const everyday = {
   minAnswered: 4,
-  oftenFrom: 0.6,
-  sometimesFrom: 0.35,
+  manyFrom: 0.6,
+  someFrom: 0.35,
   minMedianMs: 800,
 } as const
 

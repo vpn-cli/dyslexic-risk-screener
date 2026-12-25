@@ -60,7 +60,7 @@ function Finished({ session }: { session: Session }) {
     <>
       <div className={styles.body}>
         <NextStep result={result} />
-        <HowSure next={result.next} english={session.english} />
+        <HowSure enough={result.enough} english={session.english} />
         <section className={styles.section}>
           <h2>What you did</h2>
           <p>Each mark is one answer, in the order you were asked.</p>
@@ -68,7 +68,7 @@ function Finished({ session }: { session: Session }) {
           <ol className={styles.rows}>
             <EverydayRow everyday={result.everyday} responses={session} />
             {result.tasks.map((task) => (
-              <TaskRow key={task.id} task={task} enough={result.next !== 'not-enough'} />
+              <TaskRow key={task.id} task={task} enough={result.enough} />
             ))}
           </ol>
         </section>

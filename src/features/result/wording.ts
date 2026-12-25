@@ -37,7 +37,7 @@ export const citation = (id: SourceId): string => `${sources[id].authors}, ${sou
 
 const headings: Record<NextStep, string> = {
   talk: 'It is worth talking to someone about your reading',
-  notice: 'Some parts took more effort',
+  notice: 'Something to keep an eye on',
   'nothing-stood-out': 'Nothing stood out today',
   'not-enough': 'Not enough answers to say anything',
 }
@@ -51,7 +51,7 @@ const whatToDo: Record<NextStep, readonly string[]> = {
     'If it bothers you at school or work, ask someone about it.',
   ],
   'nothing-stood-out': [
-    'This cannot rule out dyslexia. Many adults have learned ways around it. If reading is hard for you, ask anyway.',
+    'This cannot rule out dyslexia. A check this short misses things. If reading is hard for you, ask anyway.',
   ],
   'not-enough': [
     'You can do the check again when you have about 7 quiet minutes. That replaces the answers you have now.',
@@ -68,8 +68,8 @@ export function nextStepWords(result: Result): NextStepWords {
   return { heading: headings[result.next], why: reasons(result), todo: whatToDo[result.next] }
 }
 
-function reasons({ next, everyday, tasks }: Result): string[] {
-  const level = everyday.level && everydayLevels[everyday.level]
+function reasons({ next, everyday, tasks, enough }: Result): string[] {
+  const level = everyday.level && everydaySentence(everyday)
   const hard = namesWith(tasks, 'hard')
   const effort = namesWith(tasks, 'effort')
   const well = namesWith(tasks, 'well')
@@ -79,13 +79,18 @@ function reasons({ next, everyday, tasks }: Result): string[] {
 
   switch (next) {
     case 'talk':
-      return sentences(level, everyday.level === 'often' && 'That alone is a good reason to ask.', wasHard)
+      return everyday.level === 'many'
+        ? sentences(
+            level,
+            'That alone is a good reason to ask.',
+            enough ? wasHard : 'Too few activities were done to add anything to that.',
+          )
+        : sentences(wasHard, tookEffort, level)
     case 'notice':
-      return sentences(wasHard, tookEffort, everyday.level === 'sometimes' && level)
+      return sentences(wasHard, tookEffort, everyday.level === 'some' && level)
     case 'nothing-stood-out':
       return sentences(
         well.length > 0 && `${list.format(well)} went well.`,
-        tookEffort,
         described < tasks.length && 'The rest could not be described.',
         level,
       )
@@ -140,7 +145,7 @@ const gapSentences: Record<Gap, string> = {
   'too-fast': 'The answers came faster than the questions can be read, so they are not described.',
   interrupted: 'The time is so long that something probably came in between, so it is not used.',
   'few-understood': `At least ${reading.minUnderstood} of the ${passageItems.length} questions must be right before the reading speed says anything.`,
-  'no-sound': 'The sound was off, so this one was left out.',
+  'no-sound': 'There was no sound, so this one was left out.',
 }
 
 /** Where the general sentence would not fit what the person did. */
@@ -166,12 +171,14 @@ export const gapShort: Record<Gap, string> = {
   'too-fast': 'Too fast to describe',
   interrupted: 'Too long to describe',
   'few-understood': 'Too few questions right',
-  'no-sound': 'Left out, sound was off',
+  'no-sound': 'Left out, no sound',
 }
 
 export const doubtSentences: Record<Doubt, string> = {
   'english-later': 'You learned to read English later, and that alone can make this look hard.',
   'one-round': 'Only one round gave a time that can be used, so this is less sure.',
+  'unsure-counts':
+    '“I’m not sure” counts as not right here. That alone never makes an activity “hard”.',
   'sound-is-weak-in-adults':
     'In studies with adults, sound tasks showed smaller differences than reading words did. This one says little by itself.',
 }
@@ -201,7 +208,11 @@ export function doneText(task: TaskOutcome): string | null {
   if (task.gap === 'no-sound') return null
   if (task.id !== 'naming') return countsText(task.counts)
   // Nobody hears the numbers, so there is no "right" here, only finished rounds.
-  if (task.counts.skipped === 0) return 'Both rounds finished'
+  if (task.counts.skipped === 0) {
+    return task.doubts.includes('one-round')
+      ? 'Both rounds finished, one time used'
+      : 'Both rounds finished'
+  }
   return task.counts.right === 0 ? 'Both rounds skipped' : 'One round finished, one skipped'
 }
 
@@ -230,17 +241,19 @@ const seconds = (ms: number) => {
 
 /* Everyday questions */
 
-const everydayLevels: Record<NonNullable<EverydayOutcome['level']>, string> = {
-  often: 'Reading is often hard in your daily life, by your own answers.',
-  sometimes: 'Reading is sometimes hard in your daily life, by your own answers.',
-  rarely: 'Reading is rarely hard in your daily life, by your own answers.',
-}
-
-export function everydaySentence({ level, answered, total, tooFast }: EverydayOutcome): string {
-  if (level) return everydayLevels[level]
+/** Counts only. The questions are about now, school and family, so "often hard" could be untrue. */
+export function everydaySentence(everyday: EverydayOutcome): string {
+  const { level, answered, total, pointing, tooFast } = everyday
+  if (level) {
+    if (pointing === 0) return `None of your ${answered} everyday answers points to trouble with reading.`
+    const strong = everyday.strongest.length
+    const strongly = strong === 0 ? '' : pointing === 1 ? ', and strongly' : `, ${strong} of them strongly`
+    const part = pointing === answered ? `All ${answered} of your` : `${pointing} of your ${answered}`
+    return `${part} everyday answers ${pointing === 1 ? 'points' : 'point'} to trouble with reading${strongly}.`
+  }
   if (tooFast) return gapSentences['too-fast']
   if (answered === 0) return 'You left these questions out, so there is nothing to describe.'
-  return `You answered ${answered} of the ${total} questions. That is too few to say how often reading is hard for you.`
+  return `You answered ${answered} of the ${total} questions. That is too few to describe.`
 }
 
 export const everydayAnswers = ({ answers }: Responses) =>
@@ -262,9 +275,9 @@ export const namingLabels = {
 
 export const readingLabels = {
   you: (wordsPerMinute: number) => `You, ${Math.round(wordsPerMinute)} words a minute`,
-  average: `Average, ${reading.averageWpm} words a minute`,
+  average: `Average for stories, ${reading.averageWpm} words a minute`,
   most: `Most adults, ${reading.mostFromWpm} to ${reading.mostToWpm} words a minute`,
-  note: 'These values are for adults who read English non-fiction silently. Our text is a short everyday story, so the comparison is a rough one.',
+  note: 'These values are for adults who read English fiction silently. Our story is short, so the comparison is a rough one.',
 }
 
 export const beyondTheEnd =
@@ -292,7 +305,7 @@ export const whatWasAsked: Record<TaskId, string> = {
 
 export const publishedValues: readonly string[] = [
   `Naming ${naming.digits} numbers: students without dyslexia took ${wholeSeconds(naming.typicalMs)} s on average, adults with dyslexia ${wholeSeconds(naming.dyslexiaMs)} s. The groups overlap a lot (${citation(naming.source)}).`,
-  `Silent reading: most adults read ${reading.mostFromWpm} to ${reading.mostToWpm} words a minute, ${reading.averageWpm} on average (${citation(reading.source)}).`,
+  `Silent reading of stories: most adults read ${reading.mostFromWpm} to ${reading.mostToWpm} words a minute, ${reading.averageWpm} on average (${citation(reading.source)}).`,
 ]
 
 export const forSpecialist =

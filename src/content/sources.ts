@@ -109,7 +109,7 @@ export const sources: Record<SourceId, Source> = {
     where: 'Journal of Memory and Language',
     url: 'https://doi.org/10.1016/j.jml.2019.104047',
     finding:
-      'Adults silently read English non-fiction at about 238 words per minute on average. Most fall between 175 and 300. People reading English as a second language are slower.',
+      'Adults silently read English fiction at about 260 words per minute on average, and most fall between 200 and 320. For non-fiction it is 238, and 175 to 300. People reading English as a second language are slower.',
     checked: '2026-12-25',
   },
   lefly2000: {

@@ -65,9 +65,9 @@ export function summarise(session: SummarySession, result: Result, now: Date): S
   }
 }
 
-const outcome = (task: TaskOutcome, { next }: Result) => {
+const outcome = (task: TaskOutcome, { enough }: Result) => {
   if (task.band === null) return gapShort[task.gap]
-  return next === 'not-enough' ? 'Too little to go on' : bandWords[task.band]
+  return enough ? bandWords[task.band] : 'Too little to go on'
 }
 
 export function summaryText(session: SummarySession, result: Result, now: Date): string {

@@ -26,6 +26,17 @@ test('without sound there are 5 activities and the result says why', async ({ pa
 
 test('a clip that does not load can be skipped', async ({ page }) => {
   await page.route(clipFiles, (route) => route.abort())
+  // Safari's player fetches a clip itself, past the route above, so it gets an address without a server.
+  await page.addInitScript(() => {
+    const { prototype } = HTMLMediaElement
+    const src = Object.getOwnPropertyDescriptor(prototype, 'src')
+    Object.defineProperty(prototype, 'src', {
+      ...src,
+      set(address: string) {
+        src?.set?.call(this, `http://127.0.0.1:9${address}`)
+      },
+    })
+  })
   await openSaved(page, '/#/check', { session: sessionAt({ at: 'activity', activity: 'listen', step: 0 }) })
   await expect(page.getByText('The sound did not play.', { exact: true })).toBeVisible()
   await expect(button(page, 'Try again')).toBeVisible()

@@ -57,7 +57,7 @@ const activityNotes: Record<ActivityId, { looksAt: string; why: ReactNode }> = {
   },
   listen: {
     looksAt: 'Matching the sounds you hear with letters.',
-    why: 'We made this activity ourselves. There is no separate study behind it.',
+    why: 'We made this activity ourselves, with a computer voice. There is no separate study behind it.',
   },
   reading: {
     looksAt: 'How fast you read a text that you also understand.',
@@ -111,7 +111,7 @@ export function About() {
         <Section title="Why there is no score">
           <p>
             One number would look more certain than it is. These activities are short, and nobody has
-            tested this check on a large group of people. A checklist cannot tell you if someone is
+            tested this check against a full assessment. A checklist cannot tell you if someone is
             dyslexic. Only a full assessment can (<SourceLink id="bda" />
             ).
           </p>

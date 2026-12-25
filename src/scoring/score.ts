@@ -33,25 +33,28 @@ export function score(responses: Responses): Result {
     scoreReading(responses),
   ]
   const enough = tasks.filter(({ band }) => band !== null).length >= reference.minDescribedTasks
-  return { everyday, tasks, enough, next: nextStep(everyday, tasks, enough) }
+  return { everyday, tasks, enough, next: nextStep(everyday, tasks, enough, isSecond(responses)) }
 }
 
 /**
  * What to do next. One bad activity alone never sends anyone to a specialist. Everyday
- * trouble is a good enough reason to ask for help, whatever the activities show.
+ * trouble is a good enough reason to ask for help, whatever the activities show. In a second
+ * language the activities can be hard for that reason alone, so there they need such a sign.
  */
 function nextStep(
   { level }: EverydayOutcome,
   tasks: readonly TaskOutcome[],
   enough: boolean,
+  secondLanguage: boolean,
 ): NextStep {
   if (level === 'many') return 'talk'
   if (!enough) return 'not-enough'
   const hard = tasks.filter(({ band }) => band === 'hard').length
-  if (hard >= 2 || (hard === 1 && level === 'some')) return 'talk'
+  if (hard >= 1 && level === 'some') return 'talk'
+  if (hard >= 2 && !secondLanguage) return 'talk'
   // "Nothing stood out" has to be true, so one thing is enough here.
   const anyEffort = tasks.some(({ band }) => band === 'effort')
-  return hard === 1 || anyEffort || level === 'some' ? 'notice' : 'nothing-stood-out'
+  return hard > 0 || anyEffort || level === 'some' ? 'notice' : 'nothing-stood-out'
 }
 
 function scoreEveryday({ answers }: Responses): EverydayOutcome {
@@ -103,7 +106,7 @@ function scoreChoices(
       return answer && answer.choice !== SKIPPED ? [answer.ms] : []
     }),
   )
-  const doubts = englishDoubt(responses)
+  const doubts = languageDoubt(responses)
   if (id === 'sounds') doubts.push('sound-is-weak-in-adults')
   const base = { id, marks, counts, doubts, medianMs }
 
@@ -132,7 +135,7 @@ function scoreNaming(responses: Responses): TaskOutcome {
   const usable = finished.filter((ms) => ms >= minMs && ms <= maxMs)
   const averageMs = usable.length ? usable.reduce((sum, ms) => sum + ms, 0) / usable.length : null
 
-  const doubts = englishDoubt(responses)
+  const doubts = languageDoubt(responses)
   if (usable.length === 1) doubts.push('one-round')
   const base = {
     id: 'naming' as const,
@@ -153,7 +156,9 @@ function scoreNaming(responses: Responses): TaskOutcome {
   }
   if (averageMs !== null) {
     // Faster is better here, so the lines are compared the other way round.
-    return { ...base, gap: null, band: bandFrom(-averageMs, -wellUpToMs, -effortUpToMs) }
+    const band = bandFrom(-averageMs, -wellUpToMs, -effortUpToMs)
+    // We found no average for a second language, so there a slow time is never the hardest word.
+    return { ...base, gap: null, band: band === 'hard' && isSecond(responses) ? 'effort' : band }
   }
   if (finished.length === 0) return { ...base, gap: 'not-done', band: null }
   return { ...base, gap: finished.some((ms) => ms > maxMs) ? 'interrupted' : 'too-fast', band: null }
@@ -167,11 +172,14 @@ function scoreReading(responses: Responses): TaskOutcome {
     id: 'reading' as const,
     marks,
     counts,
-    doubts: englishDoubt(responses),
+    doubts: languageDoubt(responses),
     wordsPerMinute,
   }
 
-  const { minWpm, maxWpm, minUnderstood, wellFromWpm, effortFromWpm } = reference.reading
+  const { minWpm, maxWpm, minUnderstood } = reference.reading
+  const { wellFromWpm, effortFromWpm } = isSecond(responses)
+    ? reference.secondLanguageReading
+    : reference.reading
   if (wordsPerMinute === null) return { ...base, gap: 'not-done', band: null }
   if (wordsPerMinute > maxWpm) return { ...base, gap: 'too-fast', band: null }
   if (wordsPerMinute < minWpm) return { ...base, gap: 'interrupted', band: null }
@@ -197,8 +205,9 @@ function markItems(items: readonly ChoiceItem[], { answers }: Responses) {
   return { marks, counts }
 }
 
-const englishDoubt = ({ english }: Responses): Doubt[] =>
-  english === 'later' ? ['english-later'] : []
+const isSecond = ({ english }: Responses): boolean => english === 'second'
+const languageDoubt = (responses: Responses): Doubt[] =>
+  isSecond(responses) ? ['second-language'] : []
 
 const bandFrom = (value: number, wellFrom: number, effortFrom: number): Band =>
   value >= wellFrom ? 'well' : value >= effortFrom ? 'effort' : 'hard'

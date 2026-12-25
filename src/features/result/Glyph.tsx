@@ -3,7 +3,7 @@ import type { Mark } from '../../scoring/types'
 import styles from './Glyph.module.css'
 
 /** Marks for answers, then marks for the time lines. The shape carries the meaning, not the colour. */
-export type GlyphName = Mark | 'you' | 'average' | 'dyslexia' | 'range'
+export type GlyphName = Mark | 'you' | 'average' | 'second' | 'dyslexia' | 'range'
 
 const stroke = { fill: 'none', stroke: 'currentColor', strokeWidth: 3 }
 
@@ -14,6 +14,7 @@ const shapes: Record<GlyphName, ReactNode> = {
   skipped: <circle cx="12" cy="12" r="2.5" fill="currentColor" />,
   you: <path d="M4 5h16l-8 15z" fill="currentColor" />,
   average: <path d="M12 3v18" {...stroke} />,
+  second: <path d="M12 3v7M12 14v7" {...stroke} />,
   dyslexia: <path d="M12 4l8 8-8 8-8-8z" {...stroke} />,
   range: <path d="M1 12h22" {...stroke} strokeWidth="6" />,
 }

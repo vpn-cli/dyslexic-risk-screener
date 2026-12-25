@@ -6,7 +6,8 @@ export const storageKey = 'reading-check.session'
 export function loadSession(): Session | null {
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(storageKey) ?? 'null')
-    return isSession(saved) ? saved : null
+    const session = upgrade(saved)
+    return isSession(session) ? session : null
   } catch {
     // Storage is blocked, or somebody edited it. Starting fresh is the safe answer.
     return null
@@ -33,13 +34,17 @@ export function saveSession(session: Session | null): void {
   }
 }
 
+/** The first version asked when people learned to read English. "Later" comes closest to this. */
+const upgrade = (saved: unknown): unknown =>
+  isRecord(saved) && saved.english === 'later' ? { ...saved, english: 'second' } : saved
+
 /** Checks everything the app relies on, so an old or damaged entry can never break a screen. */
 export function isSession(value: unknown): value is Session {
   if (!isRecord(value) || value.version !== 1) return false
   const { place, answers, rounds, english, sound, finishedOn } = value
   return (
     (finishedOn === null || typeof finishedOn === 'string') &&
-    (english === 'first' || english === 'later' || english === 'unsaid') &&
+    (english === 'first' || english === 'second' || english === 'unsaid') &&
     (sound === 'on' || sound === 'off') &&
     isRecord(answers) &&
     Object.values(answers).every(

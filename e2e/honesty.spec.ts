@@ -49,7 +49,7 @@ const pages = [
   { name: 'help', path: '/#/help' },
   { name: 'about', path: '/#/about' },
   { name: 'settings', path: '/#/settings' },
-  { name: 'result, talk', path: '/#/result', session: finishedBy(allHard, { english: 'later' }) },
+  { name: 'result, talk', path: '/#/result', session: finishedBy(allHard, { english: 'second' }) },
   { name: 'result, well', path: '/#/result', session: finishedBy(allRight) },
   { name: 'result, not enough', path: '/#/result', session: finishedBy(skipsAll, { rounds: {} }) },
 ]

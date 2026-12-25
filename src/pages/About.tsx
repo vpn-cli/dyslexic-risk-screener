@@ -126,14 +126,31 @@ export function About() {
           <p>It also does not test your handwriting, your eyesight or your hearing.</p>
         </Section>
 
-        <Section title="If you learned English later">
+        <Section title="If you know another language better">
           <p>
-            People who read English as a second language are slower on average (
-            <SourceLink id="brysbaert2019" />
+            Reading in a second language is slower. In one study, students read the same English
+            texts in 16 places. Those with English as a second language reached about two thirds of
+            the speed of British students on average, and two groups in India about three quarters (
+            <SourceLink id="kuperman2025" />
             ). Dutch speakers also spent longer on each word in English, and this was similar with
             and without dyslexia (<SourceLink id="boeve2026" />
-            ). So a slow time here may come from the language. If you tell us that you learned
-            English later, your result says so.
+            ).
+          </p>
+          <p>If you tell us that you know another language better, your result changes:</p>
+          <ul>
+            <li>The lines for your reading speed are a third lower.</li>
+            <li>
+              Naming numbers can take effort, but it is never called hard. We found no average for
+              you.
+            </li>
+            <li>
+              Hard activities alone do not lead to the advice to talk to someone. Your everyday
+              answers have to show some signs too.
+            </li>
+          </ul>
+          <p>
+            The other three activities have the same lines for everybody, because we found no study
+            to change them by. They can look harder than they should.
           </p>
         </Section>
 

@@ -32,16 +32,16 @@ test('the whole check works with the keyboard alone', async ({ page }) => {
   await press(button(page, 'Start the check'))
   await expectHeading(page, 'Before you start')
 
-  const asAChild = page.getByRole('radio', { name: /^As a child/ })
-  const later = page.getByRole('radio', { name: /^Later/ })
-  await tabTo(page, asAChild)
+  const best = page.getByRole('radio', { name: /^Yes, or/ })
+  const second = page.getByRole('radio', { name: /^No, I know/ })
+  await tabTo(page, best)
   await page.keyboard.press('Space')
-  await expect(asAChild).toBeChecked()
+  await expect(best).toBeChecked()
   await page.keyboard.press('ArrowDown')
-  await expect(later).toBeChecked()
+  await expect(second).toBeChecked()
   await page.keyboard.press('ArrowUp')
-  await expect(asAChild).toBeChecked()
-  await tabTo(page, page.getByRole('radio', { name: /^Yes/ }))
+  await expect(best).toBeChecked()
+  await tabTo(page, page.getByRole('radio', { name: /^Yes, I heard/ }))
   await page.keyboard.press('Space')
   await press(button(page, 'Start'))
 
@@ -57,7 +57,7 @@ test('a missing answer in the setup gets the focus and a reason', async ({ page 
     'Please pick one of these before you start.',
     'Please say if you heard the sound. You can go on without it.',
   ])
-  await expect(page.getByRole('radio', { name: /^As a child/ })).toBeFocused()
+  await expect(page.getByRole('radio', { name: /^Yes, or/ })).toBeFocused()
 })
 
 test('the skip link goes to the heading', async ({ page }) => {

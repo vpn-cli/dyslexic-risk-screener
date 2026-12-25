@@ -19,8 +19,8 @@ export interface Responses {
   answers: Readonly<Record<string, ItemAnswer>>
   /** Time in ms for each timed round that was finished. */
   rounds: Readonly<Partial<Record<RoundId, number>>>
-  /** When the person learned to read English. */
-  english: 'first' | 'later' | 'unsaid'
+  /** `second`: the person knows another language better than English. */
+  english: 'first' | 'second' | 'unsaid'
   sound: 'on' | 'off'
 }
 
@@ -47,7 +47,7 @@ export type Gap =
   | 'no-sound'
 
 /** Why a band should be trusted even less than usual. */
-export type Doubt = 'english-later' | 'one-round' | 'unsure-counts' | 'sound-is-weak-in-adults'
+export type Doubt = 'second-language' | 'one-round' | 'unsure-counts' | 'sound-is-weak-in-adults'
 
 interface OutcomeBase {
   marks: readonly { itemId: string; mark: Mark }[]

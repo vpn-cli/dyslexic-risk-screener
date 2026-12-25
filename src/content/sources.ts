@@ -14,6 +14,7 @@ export type SourceId =
   | 'galliussi2020'
   | 'griffiths2016'
   | 'boeve2026'
+  | 'kuperman2025'
   | 'bda'
 
 export interface Source {
@@ -203,6 +204,18 @@ export const sources: Record<SourceId, Source> = {
     finding:
       'Dutch speakers spent longer on each word when they read in English, their second language. This slowdown was similar with and without dyslexia.',
     checked: '2026-12-25',
+  },
+  kuperman2025: {
+    id: 'kuperman2025',
+    authors: 'Kuperman et al.',
+    year: 2025,
+    title:
+      'New data on text reading in English as a second language: the Wave 2 expansion of the Multilingual Eye-Movement Corpus (MECO)',
+    where: 'Studies in Second Language Acquisition',
+    url: 'https://doi.org/10.1017/S0272263125000105',
+    finding:
+      'Students read the same English texts in 16 places. By our reading of the chart, those with English as a second language reached about two thirds of the speed of British students on average. Two groups in India reached about three quarters.',
+    checked: '2026-12-26',
   },
   bda: {
     id: 'bda',

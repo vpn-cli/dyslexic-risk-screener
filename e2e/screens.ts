@@ -39,7 +39,7 @@ export const screens: readonly Screen[] = [
   { name: 'question about the text', ...inCheck('reading', 1) },
   { name: 'pause', ...inCheck('madeup', 2), title: 'Paused', press: 'Pause' },
   { name: 'reading settings in the check', ...inCheck('madeup', 2), press: 'Reading settings' },
-  { name: 'result, talk', ...withResult(finishedBy(allHard, { english: 'later' })) },
+  { name: 'result, talk', ...withResult(finishedBy(allHard, { english: 'second' })) },
   { name: 'result, nothing stood out', ...withResult(finishedBy(allRight)) },
   { name: 'result, not enough', ...withResult(finishedBy(skipsAll, { rounds: {}, sound: 'off' })) },
   { name: 'no result', path: '/#/result', title: 'Your result' },

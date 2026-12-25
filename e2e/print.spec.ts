@@ -2,7 +2,7 @@ import { defaults, ranges } from '../src/settings/settings'
 import { button, expect, heading, openSaved, pageText, test } from './helpers'
 import { allHard, finishedBy, skipsAll } from './people'
 
-const longest = finishedBy(allHard, { english: 'later' })
+const longest = finishedBy(allHard, { english: 'second' })
 const largest = {
   ...defaults,
   font: 'opendyslexic',

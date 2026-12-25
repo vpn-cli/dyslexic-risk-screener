@@ -5,7 +5,7 @@ import { ButtonLink } from '../../ui/Button'
 import { SourceLink } from '../../ui/SourceLink'
 import { StartAgain } from '../StartAgain'
 import styles from './NextStep.module.css'
-import { englishLater, howSure, nextStepWords, ownLines } from './wording'
+import { howSure, nextStepWords, ownLines, secondLanguage } from './wording'
 
 const helpLink = (
   <ButtonLink look="primary" href={pages.help}>
@@ -61,9 +61,9 @@ export function HowSure({
       <p>
         {howSure} {enough && ownLines}
       </p>
-      {english === 'later' && (
+      {english === 'second' && (
         <p>
-          {englishLater} Sources: <SourceLink id="boeve2026" /> and <SourceLink id="brysbaert2019" />.
+          {secondLanguage} Sources: <SourceLink id="kuperman2025" /> and <SourceLink id="boeve2026" />.
         </p>
       )}
     </section>

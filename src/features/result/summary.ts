@@ -58,7 +58,7 @@ export function summarise(session: SummarySession, result: Result, now: Date): S
       outcome: outcome(task, result),
       time: timeText(task) ?? 'No usable time',
     })),
-    published: publishedValues,
+    published: publishedValues(session.english),
     everyday: everydaySentence(result.everyday),
     everydayAnswers: everydayAnswers(session),
     forSpecialist,

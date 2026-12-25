@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { Fragment, type CSSProperties } from 'react'
 import { Glyph } from './Glyph'
 import { isBeyond, placeOn, type Scale } from './scales'
 import { SourceLink } from '../../ui/SourceLink'
@@ -13,7 +13,7 @@ const at = (place: number) => ({ '--at': place }) as CSSProperties
  * everything that the line shows.
  */
 export function TimeScale({ scale }: { scale: Scale }) {
-  const { you, points, range, ends, note, source } = scale
+  const { you, points, range, ends, note, sources } = scale
   return (
     <div className={styles.scale}>
       <div aria-hidden="true">
@@ -68,7 +68,14 @@ export function TimeScale({ scale }: { scale: Scale }) {
       </ul>
       {isBeyond(scale) && <p>{beyondTheEnd}</p>}
       <p>
-        {note} Published values: <SourceLink id={source} />.
+        {note} Published values:{' '}
+        {sources.map((id, index) => (
+          <Fragment key={id}>
+            {index > 0 && ' and '}
+            <SourceLink id={id} />
+          </Fragment>
+        ))}
+        .
       </p>
     </div>
   )

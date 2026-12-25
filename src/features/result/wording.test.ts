@@ -29,7 +29,7 @@ const gaps = [
   'no-sound',
 ] as const satisfies readonly Gap[]
 const doubts = [
-  'english-later',
+  'second-language',
   'one-round',
   'unsure-counts',
   'sound-is-weak-in-adults',
@@ -59,7 +59,7 @@ const rounds = { 'naming-1': 15_000, 'naming-2': 17_000, 'reading-text': (passag
 const people: readonly Responses[] = [
   empty,
   { ...empty, sound: 'off', answers: rightAnswers, rounds, english: 'first' },
-  { ...empty, answers: { ...wrongAnswers, ...manySigns }, rounds, english: 'later' },
+  { ...empty, answers: { ...wrongAnswers, ...manySigns }, rounds, english: 'second' },
   { ...empty, answers: answerAll(choices, () => UNSURE), rounds: { 'naming-1': 95_000 } },
   { ...empty, answers: answerAll(choices, () => SKIPPED), rounds: { 'naming-1': 2_000 } },
 ]
@@ -116,6 +116,15 @@ describe('the sentences of the result', () => {
       'All 6 of your everyday answers point to trouble with reading, 6 of them strongly.',
     )
     expect(why.join(' ')).toContain('“Sounds in words” and “Made-up words” were hard today.')
+  })
+
+  it('says why hard activities in a second language do not lead to a specialist', () => {
+    const person = { ...empty, answers: wrongAnswers, rounds, english: 'second' as const }
+    const words = wording.nextStepWords(score(person))
+    expect(words.heading).toBe('Something to keep an eye on')
+    expect(words.why.join(' ')).toContain(
+      '“Sounds in words” and “Made-up words” were hard today. You know another language better than English, and that alone can be the reason.',
+    )
   })
 })
 
@@ -201,6 +210,21 @@ describe('the time line', () => {
     const scale = naming(60_000)
     expect(scale && placeOn(scale, scale.you.value)).toBe(1)
     expect(scale && isBeyond(scale)).toBe(true)
+  })
+
+  it('shows the estimate for a second language only to those it is about', () => {
+    const labels = (english: Responses['english']) =>
+      score({ ...empty, english, answers: rightAnswers, rounds }).tasks.flatMap((task) => {
+        const scale = task.id === 'reading' ? scaleFor(task) : null
+        return scale ? [...scale.points.map(({ label }) => label), ...scale.sources] : []
+      })
+    expect(labels('first')).toEqual([wording.readingLabels.average, 'brysbaert2019'])
+    expect(labels('second')).toEqual([
+      wording.readingLabels.average,
+      wording.readingLabels.second,
+      'brysbaert2019',
+      'kuperman2025',
+    ])
   })
 
   it('has no line for a time that cannot be used', () => {

@@ -111,8 +111,8 @@ export async function startCheck(page: Page, sound: Responses['sound'] = 'on'): 
   await stopClock(page)
   await page.goto('/')
   await button(page, 'Start the check').click()
-  await page.getByRole('radio', { name: /^As a child/ }).check()
-  await page.getByRole('radio', { name: sound === 'on' ? /^Yes/ : /^No sound/ }).check()
+  await page.getByRole('radio', { name: /^Yes, or/ }).check()
+  await page.getByRole('radio', { name: sound === 'on' ? /^Yes, I heard/ : /^No sound/ }).check()
   await button(page, 'Start').click()
 }
 

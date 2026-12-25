@@ -1,5 +1,5 @@
 import type { SourceId } from '../../content/sources'
-import { naming, reading } from '../../scoring/reference'
+import { naming, reading, secondLanguageReading } from '../../scoring/reference'
 import type { TaskOutcome } from '../../scoring/types'
 import type { GlyphName } from './Glyph'
 import { namingLabels, readingLabels } from './wording'
@@ -13,7 +13,7 @@ export interface Scale {
   points: readonly { glyph: GlyphName; value: number; label: string }[]
   range?: { from: number; to: number; label: string }
   note: string
-  source: SourceId
+  sources: readonly SourceId[]
 }
 
 /** The line for a timed activity. Null when it has no time that can be used. */
@@ -31,19 +31,33 @@ export function scaleFor(task: TaskOutcome): Scale | null {
         { glyph: 'dyslexia', value: naming.dyslexiaMs, label: namingLabels.dyslexia },
       ],
       note: namingLabels.note,
-      source: naming.source,
+      sources: [naming.source],
     }
   }
   if (task.id === 'reading' && task.wordsPerMinute !== null) {
+    const second = task.doubts.includes('second-language')
     return {
       from: reading.minWpm,
       to: reading.maxWpm,
       ends: [`${reading.minWpm} words`, `${reading.maxWpm} words`],
       you: { value: task.wordsPerMinute, label: readingLabels.you(task.wordsPerMinute) },
-      points: [{ glyph: 'average', value: reading.averageWpm, label: readingLabels.average }],
-      range: { from: reading.mostFromWpm, to: reading.mostToWpm, label: readingLabels.most },
-      note: readingLabels.note,
-      source: reading.source,
+      points: [
+        { glyph: 'average', value: reading.averageWpm, label: readingLabels.average },
+        ...(second
+          ? [
+              {
+                glyph: 'second' as const,
+                value: secondLanguageReading.averageWpm,
+                label: readingLabels.second,
+              },
+            ]
+          : []),
+      ],
+      range: second
+        ? undefined
+        : { from: reading.mostFromWpm, to: reading.mostToWpm, label: readingLabels.most },
+      note: second ? readingLabels.secondNote : readingLabels.note,
+      sources: second ? [reading.source, secondLanguageReading.source] : [reading.source],
     }
   }
   return null

@@ -1,6 +1,13 @@
 import { activityOrder } from '../content/activities'
 import { passageItems } from '../content/passage'
-import { accuracy, everyday, minDescribedTasks, naming, reading } from '../scoring/reference'
+import {
+  accuracy,
+  everyday,
+  minDescribedTasks,
+  naming,
+  reading,
+  secondLanguageReading,
+} from '../scoring/reference'
 import { SourceLink } from '../ui/SourceLink'
 
 const outOf100 = (share: number) => `${Math.round(share * 100)} in 100`
@@ -74,6 +81,11 @@ export function ResultRules() {
         words a minute. The first line is where the usual range of the study starts. The other lines
         are our own.
       </p>
+      <p>
+        If you know another language better than English, the lines
+        are {secondLanguageReading.wellFromWpm} and {secondLanguageReading.effortFromWpm} words a
+        minute instead. What else changes for you is under “If you know another language better”.
+      </p>
 
       <h3>Everyday questions</h3>
       <p>
@@ -86,7 +98,8 @@ export function ResultRules() {
 
       <h3>What to do next</h3>
       <p>
-        This is also our own rule. One hard activity alone never leads to the first suggestion.
+        This is also our own rule. One hard activity alone never leads to the first suggestion. If
+        you know another language better than English, two do not either.
       </p>
       <ul>
         <li>

@@ -1,7 +1,7 @@
 import { activityOrder, everydayItems, namingRounds } from '../../content/activities'
 import { passageItems, passageWords } from '../../content/passage'
 import { sources, type SourceId } from '../../content/sources'
-import { minDescribedTasks, naming, reading } from '../../scoring/reference'
+import { minDescribedTasks, naming, reading, secondLanguageReading } from '../../scoring/reference'
 import {
   SKIPPED,
   UNSURE,
@@ -87,7 +87,13 @@ function reasons({ next, everyday, tasks, enough }: Result): string[] {
           )
         : sentences(wasHard, tookEffort, level)
     case 'notice':
-      return sentences(wasHard, tookEffort, everyday.level === 'some' && level)
+      return sentences(
+        wasHard,
+        // In a first language this would be a reason to talk to someone, so say why it is not.
+        hard.length > 1 && 'You know another language better than English, and that alone can be the reason.',
+        tookEffort,
+        everyday.level === 'some' && level,
+      )
     case 'nothing-stood-out':
       return sentences(
         well.length > 0 && `${list.format(well)} went well.`,
@@ -115,8 +121,8 @@ export const howSure =
   'Not very. This is a short check with few questions, and it has not been tried out against a full assessment.'
 export const ownLines =
   'The lines between “went well”, “took effort” and “was hard” are our own.'
-export const englishLater =
-  'You learned to read English later. These activities can look hard for that reason alone. Reading in a second language is slower, with and without dyslexia.'
+export const secondLanguage =
+  'You know another language better than English. These activities can look hard for that reason alone. Reading in a second language is slower, with and without dyslexia, so the lines for your reading speed are lower.'
 
 /* One activity */
 
@@ -175,7 +181,8 @@ export const gapShort: Record<Gap, string> = {
 }
 
 export const doubtSentences: Record<Doubt, string> = {
-  'english-later': 'You learned to read English later, and that alone can make this look hard.',
+  'second-language':
+    'You know another language better than English, and that alone can make this look hard.',
   'one-round': 'Only one round gave a time that can be used, so this is less sure.',
   'unsure-counts':
     '“I’m not sure” counts as not right here. That alone never makes an activity “hard”.',
@@ -185,7 +192,7 @@ export const doubtSentences: Record<Doubt, string> = {
 
 /** Doubts belong to a band. That something can "look hard" is no help where it went well. */
 export const doubtsToShow = ({ band, doubts }: TaskOutcome): readonly Doubt[] =>
-  band === null ? [] : doubts.filter((doubt) => doubt !== 'english-later' || band !== 'well')
+  band === null ? [] : doubts.filter((doubt) => doubt !== 'second-language' || band !== 'well')
 
 export function countsText({ total, right, wrong, unsure, skipped }: Counts): string {
   if (skipped === total) return `All ${total} skipped`
@@ -278,6 +285,9 @@ export const readingLabels = {
   average: `Average for stories, ${reading.averageWpm} words a minute`,
   most: `Most adults, ${reading.mostFromWpm} to ${reading.mostToWpm} words a minute`,
   note: 'These values are for adults who read English fiction silently. Our story is short, so the comparison is a rough one.',
+  second: `Our estimate for a second language, ${secondLanguageReading.averageWpm} words a minute`,
+  secondNote:
+    'The average is for adults who read English fiction silently. In a second language, students read at about two thirds of the speed of British students, and our estimate uses that share. It is a rough one.',
 }
 
 export const beyondTheEnd =
@@ -289,10 +299,10 @@ export const whatThisIs =
   'A self-check of reading in English. It describes how a few short activities went on one day. It cannot tell anyone whether they have dyslexia.'
 
 export const languageNotes: Record<Responses['english'], string> = {
-  first: 'Language: learned to read in English first.',
-  later:
-    'Language: learned to read English later. The activities can look hard for that reason alone.',
-  unsaid: 'Language: did not say when they learned to read English.',
+  first: 'Language: knows no other language better than English.',
+  second:
+    'Language: knows another language better than English. The activities can look hard for that reason alone.',
+  unsaid: 'Language: did not say if they know another language better than English.',
 }
 
 export const whatWasAsked: Record<TaskId, string> = {
@@ -303,9 +313,14 @@ export const whatWasAsked: Record<TaskId, string> = {
   reading: `Read a text of ${passageWords} words, then answer ${passageItems.length} questions`,
 }
 
-export const publishedValues: readonly string[] = [
+export const publishedValues = (english: Responses['english']): readonly string[] => [
   `Naming ${naming.digits} numbers: students without dyslexia took ${wholeSeconds(naming.typicalMs)} s on average, adults with dyslexia ${wholeSeconds(naming.dyslexiaMs)} s. The groups overlap a lot (${citation(naming.source)}).`,
   `Silent reading of stories: most adults read ${reading.mostFromWpm} to ${reading.mostToWpm} words a minute, ${reading.averageWpm} on average (${citation(reading.source)}).`,
+  ...(english === 'second'
+    ? [
+        `English as a second language: students read at about two thirds of the speed of British students (${citation(secondLanguageReading.source)}). The app’s lines for reading speed are lower for that reason.`,
+      ]
+    : []),
 ]
 
 export const forSpecialist =

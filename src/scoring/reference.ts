@@ -36,6 +36,19 @@ export const reading = {
   source: 'brysbaert2019',
 } as const satisfies Reference
 
+/**
+ * Lines for people who know another language better than English. Kuperman et al. 2025: 15
+ * groups of students read English as a second language, and on average they reached 226 words a
+ * minute where British students reached 345 (values taken from their chart). Eye trackers give
+ * higher numbers than a clock does, so only the share is used: two thirds, rounded to 5 words.
+ */
+export const secondLanguageReading = {
+  averageWpm: 173,
+  wellFromWpm: 135,
+  effortFromWpm: 85,
+  source: 'kuperman2025',
+} as const satisfies Reference
+
 /** Our own cut-offs for activities that count right answers. */
 export const accuracy = {
   wellFrom: 0.8,

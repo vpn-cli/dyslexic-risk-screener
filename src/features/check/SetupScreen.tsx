@@ -11,8 +11,8 @@ import { Heading } from './Heading'
 import { RadioGroup } from './RadioGroup'
 
 const englishChoices = [
-  { value: 'first', label: 'As a child, before or together with other languages' },
-  { value: 'later', label: 'Later, after I could read another language' },
+  { value: 'first', label: 'Yes, or just as well as another one' },
+  { value: 'second', label: 'No, I know another language better' },
   { value: 'unsaid', label: 'I would rather not say' },
 ] as const
 const soundChoices = [
@@ -49,7 +49,7 @@ export function SetupScreen() {
       </p>
       <RadioGroup
         name="english"
-        legend="When did you learn to read English?"
+        legend="Is English the language you know best?"
         choices={englishChoices}
         value={english}
         onChange={setEnglish}

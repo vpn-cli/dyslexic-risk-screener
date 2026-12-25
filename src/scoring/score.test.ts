@@ -282,12 +282,53 @@ describe('what to do next', () => {
     expect(result.next).toBe('talk')
   })
 
-  it('is not changed by learning English later, which only adds a doubt', () => {
-    const later = { ...hard.reading, english: 'later' as const }
-    expect(bands(later)).toEqual(bands(hard.reading))
-    expect(score(later).next).toBe(score(hard.reading).next)
-    for (const { doubts } of score(later).tasks) expect(doubts).toContain('english-later')
-    for (const { doubts } of score(allWell).tasks) expect(doubts).not.toContain('english-later')
+})
+
+describe('English as a second language', () => {
+  const second = (responses: Responses): Responses => ({ ...responses, english: 'second' })
+  const reading = (wordsPerMinute: number, slower = 0): Responses => ({
+    ...allWell,
+    rounds: { ...goodRounds, 'reading-text': readingMs(wordsPerMinute) + slower },
+  })
+  const wrongIn = (...ids: readonly ChoiceTask[]): Responses => ({
+    ...allWell,
+    answers: { ...allWell.answers, ...answer(ids.flatMap((id) => choiceItems[id]), wrong) },
+  })
+
+  it('adds a doubt to every activity', () => {
+    for (const { doubts } of score(second(allWell)).tasks) expect(doubts).toContain('second-language')
+    for (const { doubts } of score(allWell).tasks) expect(doubts).not.toContain('second-language')
+  })
+
+  it.each([
+    [135, 0, 'well'],
+    [135, 1, 'effort'],
+    [85, 0, 'effort'],
+    [85, 1, 'hard'],
+  ])('has lower lines for reading: %i words a minute, %i ms slower, is "%s"', (speed, slower, band) => {
+    expect(taskOf(second(reading(speed, slower)), 'reading').band).toBe(band)
+  })
+
+  it('does not send a normal speed for a second language to "keep an eye on it"', () => {
+    expect(score(reading(170)).next).toBe('notice')
+    expect(score(second(reading(170))).next).toBe('nothing-stood-out')
+  })
+
+  it('never calls a slow naming time hard', () => {
+    const slow = { ...allWell, rounds: { ...goodRounds, 'naming-1': 30_000, 'naming-2': 30_000 } }
+    expect(taskOf(slow, 'naming').band).toBe('hard')
+    expect(taskOf(second(slow), 'naming').band).toBe('effort')
+  })
+
+  it('needs a sign from daily life before hard activities lead to a specialist', () => {
+    const two = wrongIn('sounds', 'madeup')
+    expect(score(two).next).toBe('talk')
+    expect(score(second(two)).next).toBe('notice')
+    expect(score(second({ ...two, answers: { ...two.answers, ...everyday(1) } })).next).toBe('talk')
+  })
+
+  it('takes trouble in daily life as seriously as in a first language', () => {
+    expect(score(second({ ...allWell, answers: { ...allWell.answers, ...everyday(0) } })).next).toBe('talk')
   })
 })
 

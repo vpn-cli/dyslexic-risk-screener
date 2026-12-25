@@ -1,4 +1,5 @@
 import { everydayItems } from '../src/content/activities'
+import type { Session } from '../src/session/session'
 import {
   button,
   expect,
@@ -10,7 +11,7 @@ import {
   stopClock,
   test,
 } from './helpers'
-import { finishedBy, sessionAt, skipsAll } from './people'
+import { allRight, finishedBy, sessionAt, skipsAll } from './people'
 
 const place = (activity: 'everyday' | 'naming' | 'reading', step: number) =>
   sessionAt({ at: 'activity', activity, step })
@@ -146,4 +147,11 @@ test('starting again from the result asks first', async ({ page }) => {
   await button(page, 'Do the check again').click()
   await button(page, 'Delete them and start again').click()
   await expectHeading(page, 'Before you start')
+})
+
+test('a result saved before the language question changed still opens', async ({ page }) => {
+  const old = { ...finishedBy(allRight), english: 'later' } as unknown as Session
+  await openSaved(page, '/#/result', { session: old })
+  await expect(heading(page)).toHaveText('Nothing stood out today')
+  await expect(page.getByText('You know another language better than English. These')).toBeVisible()
 })

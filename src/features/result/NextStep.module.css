@@ -1,0 +1,30 @@
+/* The printed name label of the cover: a sheet with a second thin line inside. */
+.label {
+  position: relative;
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-8) var(--space-6);
+  border-radius: 4px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--rule);
+}
+.label::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1.5px solid var(--pen);
+  border-radius: 2px;
+  pointer-events: none;
+}
+.label h2 {
+  font-size: 1.125rem;
+}
+.part {
+  display: grid;
+  gap: var(--space-2);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}

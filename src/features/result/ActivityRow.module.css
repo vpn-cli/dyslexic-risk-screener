@@ -1,0 +1,28 @@
+/* Two columns only while both have room. The widths are in rem, so large text goes to one. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-8);
+  max-width: none;
+  margin: 0;
+  padding-block: var(--space-6);
+  border-top: 1.5px solid var(--rule);
+}
+.name {
+  flex: 1 1 13rem;
+  min-width: 0;
+}
+.name p {
+  font-weight: 600;
+}
+.detail {
+  display: grid;
+  /* Not `auto`, or the marks would push the page wider than a small screen. */
+  grid-template-columns: minmax(0, 1fr);
+  flex: 3 1 min(100%, 26rem);
+  gap: var(--space-3);
+  min-width: 0;
+}
+.doubt {
+  color: var(--ink-soft);
+}

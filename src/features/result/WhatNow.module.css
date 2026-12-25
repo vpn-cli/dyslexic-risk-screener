@@ -1,0 +1,25 @@
+.section {
+  display: grid;
+  gap: var(--space-6);
+}
+.parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--space-8);
+  padding-block: var(--space-6);
+  border-block: 1.5px solid var(--rule);
+}
+.part {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  justify-items: start;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.flush {
+  padding-inline-start: 0;
+}

@@ -1,0 +1,30 @@
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-12);
+}
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+.rows {
+  padding: 0;
+  list-style: none;
+}
+.empty {
+  display: grid;
+  gap: var(--space-6);
+  justify-items: start;
+}
+
+@media print {
+  .body {
+    display: none;
+  }
+  /* Twice, to win over the padding of Page. */
+  .page.page {
+    max-width: none;
+    padding: 0;
+  }
+}

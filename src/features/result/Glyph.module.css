@@ -1,0 +1,8 @@
+.glyph {
+  display: block;
+  flex: none;
+  width: 1.4rem;
+  max-width: 100%;
+  aspect-ratio: 1;
+  color: var(--pen);
+}

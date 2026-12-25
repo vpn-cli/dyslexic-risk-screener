@@ -1,0 +1,70 @@
+.sheet {
+  display: none;
+}
+
+@page {
+  size: A4;
+  margin: 13mm 15mm;
+}
+
+@media print {
+  /* Fixed sizes and one face: large text or wide letters on screen must not make a second page. */
+  .sheet {
+    display: block;
+    color: #000;
+    font: 400 10pt / 1.3 var(--font-label);
+    letter-spacing: 0;
+    word-spacing: 0;
+  }
+  .sheet h2 {
+    margin-block-end: 2mm;
+    font-size: 15pt;
+  }
+  .sheet h3 {
+    margin-block: 3.5mm 1mm;
+    font-size: 11pt;
+  }
+  .sheet p,
+  .sheet li {
+    max-width: none;
+    margin-block: 0 1mm;
+  }
+  .sheet ul {
+    padding-inline-start: 4mm;
+  }
+  .sheet li + li {
+    margin-block-start: 0;
+  }
+  .sheet table {
+    width: 100%;
+    margin-block-start: 3mm;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  .sheet th,
+  .sheet td {
+    padding: 1mm 2mm 1mm 0;
+    border-bottom: 0.5pt solid #000;
+    text-align: left;
+    vertical-align: top;
+  }
+  .sheet thead th {
+    border-bottom-width: 1pt;
+  }
+  .sheet th:nth-child(2) {
+    width: 28%;
+  }
+  .notes {
+    margin-block-end: 3mm;
+  }
+  .notes > div {
+    height: 8mm;
+    border-bottom: 0.5pt solid #000;
+  }
+
+  /* The app shell is as tall as the screen, which could push an empty second page out. */
+  :global(html body),
+  :global(#root) > div {
+    min-height: 0;
+  }
+}

@@ -4,6 +4,7 @@ import {
   button,
   expect,
   expectHeading,
+  heading,
   openSaved,
   placeText,
   resultOf,
@@ -68,4 +69,22 @@ test('a double press answers only one question', async ({ page }) => {
   await openSaved(page, '/#/check', { session: sessionAt({ at: 'activity', activity: 'everyday', step: 0 }) })
   await button(page, 'I’m not sure').dblclick()
   await expect(page.getByText(placeText('everyday', 2), { exact: true })).toBeVisible()
+})
+
+test('a double press does not skip a timed round', async ({ page, hasTouch }) => {
+  await openSaved(page, '/#/check', { session: sessionAt({ at: 'activity', activity: 'naming', step: 0 }) })
+  const show = button(page, 'Show the numbers')
+  const box = await show.boundingBox()
+  if (!box) throw new Error('The button is not on the screen')
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+  if (hasTouch) {
+    await page.touchscreen.tap(x, y)
+    await page.touchscreen.tap(x, y)
+  } else {
+    await page.mouse.dblclick(x, y)
+  }
+  await expect(heading(page)).toHaveText('Say the numbers aloud')
+
+  await button(page, 'Skip this round').dblclick()
+  await expect(heading(page)).toHaveText('Second round of numbers')
 })

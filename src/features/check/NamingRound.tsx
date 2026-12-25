@@ -5,6 +5,7 @@ import styles from './check.module.css'
 import { Heading } from './Heading'
 import { InterruptedNote } from './InterruptedNote'
 import { NumberGrid } from './NumberGrid'
+import { singlePress } from './press'
 import { useTimedRound } from './useTimedRound'
 
 /** Rows of numbers to say aloud. The person stops the clock, and nobody listens. */
@@ -21,7 +22,7 @@ export function NamingRound({
   const skip = (
     <Button
       look="quiet"
-      onClick={() => dispatch({ type: 'skip-step', now: new Date().toISOString() })}
+      onClick={singlePress(() => dispatch({ type: 'skip-step', now: new Date().toISOString() }))}
     >
       Skip this round
     </Button>
@@ -58,7 +59,7 @@ export function NamingRound({
         <p>Press Done, the space bar or Enter after the last number.</p>
       </div>
       <div className={styles.actions}>
-        <Button look="primary" onClick={begin}>
+        <Button look="primary" onClick={singlePress(begin)}>
           Show the numbers
         </Button>
         {skip}

@@ -16,7 +16,9 @@ export function ReadingText() {
     <Button
       look="quiet"
       // Without the text its questions make no sense, so they go too.
-      onClick={() => dispatch({ type: 'skip-activity', now: new Date().toISOString() })}
+      onClick={singlePress(() =>
+        dispatch({ type: 'skip-activity', now: new Date().toISOString() }),
+      )}
     >
       Skip the text
     </Button>
@@ -58,7 +60,7 @@ export function ReadingText() {
         <p>If you want other letters or more space, change the reading settings now.</p>
       </div>
       <div className={styles.actions}>
-        <Button look="primary" onClick={begin}>
+        <Button look="primary" onClick={singlePress(begin)}>
           Show the text
         </Button>
         {skip}

@@ -20,7 +20,7 @@ test('without sound there are 5 activities and the result says why', async ({ pa
   await walk(page, allRight, { sound: 'off' })
   await expectHeading(page, 'Nothing stood out today')
   await expect(
-    resultOf(page, 'listen').getByText('The sound was off, so this one was left out.'),
+    resultOf(page, 'listen').getByText('There was no sound, so this one was left out.'),
   ).toBeVisible()
 })
 
@@ -31,6 +31,10 @@ test('a clip that does not load can be skipped', async ({ page }) => {
   await expect(button(page, 'Try again')).toBeVisible()
   await button(page, 'Skip this activity').click()
   await expectHeading(page, titleOf('reading'))
+  await button(page, 'Skip this activity').click()
+  await expect(
+    resultOf(page, 'listen').getByText('There was no sound, so this one was left out.'),
+  ).toBeVisible()
 })
 
 test('the check goes on when the connection is lost', async ({ page, context }) => {

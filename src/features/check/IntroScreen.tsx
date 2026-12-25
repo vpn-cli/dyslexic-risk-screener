@@ -8,6 +8,7 @@ import styles from './check.module.css'
 import { Heading } from './Heading'
 import { introductions } from './introductions'
 import { Practice } from './Practice'
+import { singlePress } from './press'
 
 export function IntroScreen({
   activity,
@@ -16,7 +17,7 @@ export function IntroScreen({
   activity: ActivityId
   sound: Responses['sound']
 }) {
-  const { dispatch } = useSession()
+  const { dispatch, kept } = useSession()
   const activities = activitiesFor(sound)
   const position = activities.findIndex(({ id }) => id === activity)
   const { what, why, practice } = introductions[activity]
@@ -26,8 +27,8 @@ export function IntroScreen({
       <Heading>{activities[position]?.title}</Heading>
       {position > 0 && (
         <p className={styles.soft}>
-          {position} of {activities.length} activities done. This is a good moment for a break. Your
-          place is kept.
+          {position} of {activities.length} activities done. This is a good moment for a break.
+          {kept && ' Your place is kept.'}
         </p>
       )}
       <div className={styles.text}>
@@ -50,12 +51,14 @@ export function IntroScreen({
         </p>
       </details>
       <div className={styles.actions}>
-        <Button look="primary" onClick={() => dispatch({ type: 'start-activity' })}>
+        <Button look="primary" onClick={singlePress(() => dispatch({ type: 'start-activity' }))}>
           Start
         </Button>
         <Button
           look="quiet"
-          onClick={() => dispatch({ type: 'skip-activity', now: new Date().toISOString() })}
+          onClick={singlePress(() =>
+            dispatch({ type: 'skip-activity', now: new Date().toISOString() }),
+          )}
         >
           Skip this activity
         </Button>

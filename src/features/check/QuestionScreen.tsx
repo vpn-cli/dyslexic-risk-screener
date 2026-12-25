@@ -112,7 +112,7 @@ export function QuestionScreen({
         {failed && needsClip && (
           <Button
             look="quiet"
-            onClick={() => dispatch({ type: 'skip-activity', now: new Date().toISOString() })}
+            onClick={singlePress(() => dispatch({ type: 'no-sound', now: new Date().toISOString() }))}
           >
             Skip this activity
           </Button>

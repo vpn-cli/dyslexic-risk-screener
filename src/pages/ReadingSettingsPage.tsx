@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { useSession } from '../session/SessionProvider'
 import { ReadingControls } from '../settings/ReadingControls'
 import { Page } from '../ui/Page'
 import { ReadAloudButton } from '../ui/ReadAloudButton'
@@ -17,6 +18,7 @@ const subscribeToWide = (listener: () => void) => {
 }
 
 export function ReadingSettingsPage() {
+  const { kept } = useSession()
   // On a phone half of the text is enough to judge by, and it keeps the controls close.
   const wide = useSyncExternalStore(subscribeToWide, () => wideQuery.matches)
   const shown = wide ? sample : sample.slice(0, 1)
@@ -38,7 +40,11 @@ export function ReadingSettingsPage() {
         </section>
         <section className={styles.controls} aria-labelledby="controls-title">
           <h2 id="controls-title">Your settings</h2>
-          <p>Your settings are saved on this device and used on every page.</p>
+          <p>
+            {kept
+              ? 'Your settings are saved on this device and used on every page.'
+              : 'Your settings are used on every page until you close or reload this one.'}
+          </p>
           <ReadingControls />
         </section>
       </div>

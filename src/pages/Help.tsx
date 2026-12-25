@@ -53,8 +53,8 @@ export function Help() {
             <p>When you write or call, one sentence is enough to start:</p>
             <blockquote className={styles.quote}>
               <p>
-                “Reading and spelling take me much longer than other people, and I would like to
-                know if you can assess someone of my age.”
+                “Reading and spelling take me much longer than they take other people, and I would
+                like to know if you can assess someone of my age.”
               </p>
             </blockquote>
           </div>

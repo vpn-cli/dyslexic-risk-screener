@@ -84,3 +84,6 @@ e2e             Playwright tests
 Fonts: [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next),
 [Lexend](https://github.com/googlefonts/lexend) and [OpenDyslexic](https://github.com/antijingoist/opendyslexic), all
 under the SIL Open Font License.
+
+Spoken clips: made on a computer with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), an open
+speech model under the Apache 2.0 licence, British voice `bf_emma`. It is not a recording of a person.

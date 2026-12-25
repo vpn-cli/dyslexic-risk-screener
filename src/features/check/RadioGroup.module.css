@@ -1,0 +1,46 @@
+.group {
+  width: 100%;
+  max-width: 40rem;
+}
+.legend {
+  margin-block-end: var(--space-3);
+  font-size: var(--text-h2);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-height: var(--target);
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--edge);
+  border-radius: var(--corner);
+  background: var(--surface);
+  cursor: pointer;
+}
+.choice + .choice {
+  margin-block-start: var(--space-2);
+}
+.choice:hover,
+.choice:has(input:checked) {
+  border-color: var(--pen);
+  background: var(--wash);
+}
+.choice input {
+  flex: none;
+  width: 1.35em;
+  height: 1.35em;
+  margin: calc((1lh - 1.35em) / 2) 0 0;
+  accent-color: var(--pen);
+}
+.note {
+  display: block;
+  color: var(--ink-soft);
+}
+.problem {
+  margin-block-end: var(--space-3);
+  padding-inline-start: var(--space-3);
+  border-inline-start: 4px solid var(--pen);
+  font-weight: 650;
+}

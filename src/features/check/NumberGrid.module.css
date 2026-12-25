@@ -1,0 +1,26 @@
+.wrap {
+  display: grid;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 40rem;
+  container-type: inline-size;
+}
+/* Sized from the width of the page, so nine numbers fit on a row at any text setting. */
+.grid {
+  display: grid;
+  gap: 0;
+  padding: 0;
+  list-style: none;
+  font-size: min(9.5cqi, 3.25rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  letter-spacing: 0;
+  word-spacing: 0;
+}
+.grid li {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  max-width: none;
+  margin: 0;
+  border-bottom: 1.5px solid var(--rule);
+}

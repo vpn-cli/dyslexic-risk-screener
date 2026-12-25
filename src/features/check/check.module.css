@@ -1,0 +1,89 @@
+/* The task sits beside the red margin line of a copybook page. */
+.task {
+  container-type: inline-size;
+  border-inline-start: 2px solid var(--margin);
+  padding-inline-start: clamp(0.5rem, 4vw, var(--space-8));
+}
+.screen {
+  display: grid;
+  gap: var(--space-6);
+  justify-items: start;
+}
+.screen > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.heading {
+  max-width: 34ch;
+  font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
+}
+.text {
+  display: grid;
+  gap: var(--space-3);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.note {
+  padding: var(--space-3) var(--space-4);
+  border: 1.5px solid var(--edge);
+  border-radius: var(--corner);
+  background: var(--wash);
+}
+.soft {
+  color: var(--ink-soft);
+}
+.practice {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  width: 100%;
+  padding-block: var(--space-6);
+  border-block: 1.5px solid var(--rule);
+}
+.practice > * {
+  min-width: 0;
+  max-width: 100%;
+}
+/* Stays in the page so that screen readers watch it, but takes no gap while it is empty. */
+.status:empty {
+  position: absolute;
+}
+.feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.feedback > svg {
+  flex: none;
+  margin-block-start: 0.1em;
+}
+.numbers {
+  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+  word-spacing: 0.2em;
+}
+.why summary {
+  display: list-item;
+  width: fit-content;
+  padding-block: var(--space-3);
+  color: var(--pen);
+  cursor: pointer;
+}
+.passage {
+  display: grid;
+  gap: 1em;
+}
+
+/* Very large text must not turn the side padding of Page into lost width. */
+.page.page {
+  padding-inline: min(var(--space-4), 5vw);
+}
+@media (min-width: 48rem) {
+  .page.page {
+    padding-inline: var(--space-8);
+  }
+}
